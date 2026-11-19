@@ -30,15 +30,15 @@ Três níveis decidem, nesta ordem:
 
 ```mermaid
 flowchart LR
-    CW[(Chatwoot<br/>Postgres, read-only)] --> E[1. Espelho<br/>conversas e mensagens novas]
+    CW[(Chatwoot<br/>Postgres, read-only)] --> E[Etapa 1 · Espelho<br/>conversas e mensagens novas]
     LK[(Data lake<br/>Athena, silver + bronze)] --> F
-    E --> F[2. Ficha do pedido<br/>identifica o cliente e o pedido]
-    F --> C[3. Casos<br/>agrupa as conversas do mesmo problema]
-    C --> S[4. Sensor<br/>Jev marca cada mensagem]
-    S --> V[5. Valor da oferta<br/>LLM extrai o valor ofertado]
-    V --> FE[6. Fechamento<br/>Jev lê o caso inteiro: motivo]
-    FE --> EN[7. Encerramento<br/>por que perdeu, satisfação]
-    EN --> EX[8. Extrato<br/>regras do funil + tudo junto]
+    E --> F[Etapa 2 · Ficha do pedido<br/>identifica o cliente e o pedido]
+    F --> C[Etapa 3 · Casos<br/>agrupa as conversas do mesmo problema]
+    C --> S[Etapa 4 · Sensor<br/>Jev marca cada mensagem]
+    S --> V[Etapa 5 · Valor da oferta<br/>LLM extrai o valor ofertado]
+    V --> FE[Etapa 6 · Fechamento<br/>Jev lê o caso inteiro: motivo]
+    FE --> EN[Etapa 7 · Encerramento<br/>por que perdeu, satisfação]
+    EN --> EX[Etapa 8 · Extrato<br/>regras do funil + tudo junto]
     EX --> DB[(MySQL<br/>gex_atendimento)]
     DB --> DASH[Dashboard de Qualidade]
 ```
