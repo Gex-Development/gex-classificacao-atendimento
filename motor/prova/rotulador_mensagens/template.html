@@ -1,0 +1,283 @@
+<title>Rotulador de Ofertas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: conversa à esquerda (lida de cima pra baixo, alvo destacado), painel de rótulo fixo à direita; empilha no celular */
+:root {
+  --bg: #f5f6f4; --panel: #ffffff; --ink: #1d2320; --muted: #5f6b66; --line: #dde2de;
+  --accent: #1f6f5c; --accent-soft: #e2f0eb; --cliente: #eef1f6; --agente: #f7f3ea; --alvo: #fff4c7; --alvo-line: #d9a400;
+  --sim: #1f6f5c; --nao: #8a3b2e;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --panel: #1a1f1c; --ink: #e6ebe8; --muted: #9aa6a0; --line: #2c3430;
+  --accent: #5cc3a6; --accent-soft: #1c3a32; --cliente: #1c2330; --agente: #2a261d; --alvo: #3d3413; --alvo-line: #e0b43a;
+  --sim: #5cc3a6; --nao: #e58a78; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1c; --ink: #e6ebe8; --muted: #9aa6a0; --line: #2c3430;
+  --accent: #5cc3a6; --accent-soft: #1c3a32; --cliente: #1c2330; --agente: #2a261d; --alvo: #3d3413; --alvo-line: #e0b43a;
+  --sim: #5cc3a6; --nao: #e58a78; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body); padding-inline: 16px; padding-block: 12px 40px }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 14px }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; justify-content: space-between }
+h1 { font-size: 18px; font-weight: 600; margin: 0; text-wrap: balance }
+.meta { color: var(--muted); font-size: 12.5px }
+.prog { display: flex; align-items: center; gap: 10px; min-width: 240px; flex: 1 1 240px; max-width: 420px }
+.bar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0 }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 13px }
+.status { font-size: 12px; color: var(--muted) }
+.status.err { color: var(--nao) }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0,1fr) } }
+.conv { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; min-width: 0 }
+.convhead { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 12.5px; color: var(--muted) }
+.chip { font-family: var(--f-mono); font-size: 11.5px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line) }
+.chip.gab { border-color: var(--accent); color: var(--accent) }
+.lang { margin-left: auto; display: flex; gap: 4px }
+.lang button { font: inherit; font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 6px; cursor: pointer }
+.lang button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent) }
+.thread { display: grid; gap: 8px; max-height: 64vh; overflow-y: auto; padding-right: 4px }
+.m { padding: 9px 11px; border-radius: 8px; border: 1px solid transparent; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap }
+.m.c { background: var(--cliente); margin-right: 12% }
+.m.a { background: var(--agente); margin-left: 12% }
+.m .who { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; margin-bottom: 3px; font-family: var(--f-mono) }
+.m.alvo { background: var(--agente); border: 2px solid var(--alvo-line) }
+.m .quem { font-family: var(--f-body); font-weight: 600; font-size: 11px; letter-spacing: .06em; padding: 1px 7px; border-radius: 4px }
+.m.c .quem { background: var(--panel); color: var(--muted); border: 1px solid var(--line) }
+.m.a .quem { background: var(--panel); color: var(--ink); border: 1px solid var(--line) }
+.alvobadge { font-family: var(--f-body); font-weight: 600; font-size: 11px; letter-spacing: .06em; background: var(--alvo-line); color: #1d2320; padding: 1px 8px; border-radius: 4px }
+.posinfo { font-size: 12.5px; color: var(--muted) }
+.m.depois { opacity: .38 }
+.m .tag { font-family: var(--f-mono); font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--panel); border: 1px solid var(--line) }
+.side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 10px); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 14px }
+.q { display: grid; gap: 7px }
+.q > b { font-size: 13px; font-weight: 600 }
+.q small { color: var(--muted); font-size: 12px; line-height: 1.4 }
+.row { display: flex; flex-wrap: wrap; gap: 6px }
+.opt { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; display: inline-flex; gap: 6px; align-items: center }
+.opt kbd { font-family: var(--f-mono); font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px }
+.opt[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 500 }
+.opt.sim[aria-pressed="true"] { border-color: var(--sim); color: var(--sim) }
+.opt.nao[aria-pressed="true"] { border-color: var(--nao); color: var(--nao); background: transparent }
+.opt:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+input[type=text] { font: 13px var(--f-mono); padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); width: 100% }
+.def { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; line-height: 1.45 }
+.def b { color: var(--ink); font-weight: 500 }
+.nav { display: flex; gap: 8px; flex-wrap: wrap }
+.btn { font: inherit; font-size: 13px; padding: 8px 12px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 500 }
+.btn:disabled { opacity: .45; cursor: default }
+.done { font-size: 12.5px; color: var(--accent) }
+[hidden] { display: none !important }
+@media (prefers-reduced-motion: no-preference) { .bar > i { transition: width .25s } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Rotulador de Ofertas</h1>
+      <div class="meta">Você rotula só as mensagens do <b>agente</b>, uma por vez (a marcada com "CLASSIFIQUE ESTA"). As do cliente aparecem como contexto; as posteriores ficam apagadas.</div>
+    </div>
+    <div class="prog">
+      <div class="bar" aria-hidden="true"><i id="barra"></i></div>
+      <span class="num" id="contagem">0 / 0</span>
+    </div>
+    <span class="status" id="status">Conectando ao armazenamento…</span>
+  </header>
+
+  <div class="grid">
+    <section class="conv" aria-label="Conversa">
+      <div class="convhead">
+        <span class="chip" id="convid">—</span>
+        <span id="canal"></span>
+        <span id="criada" class="num"></span>
+        <span class="chip gab" id="gabtag" hidden>no gabarito</span>
+        <div class="lang" role="group" aria-label="Idioma">
+          <button type="button" id="lpt" aria-pressed="true">PT</button>
+          <button type="button" id="len" aria-pressed="false">EN original</button>
+        </div>
+      </div>
+      <div class="thread" id="thread"></div>
+    </section>
+
+    <aside class="side" aria-label="Rótulo">
+      <div class="posinfo" id="posinfo"></div>
+      <div class="q">
+        <b>A mensagem do AGENTE marcada faz uma oferta concreta?</b>
+        <div class="row">
+          <button type="button" class="opt sim" id="b1sim" aria-pressed="false"><kbd>S</kbd>Sim</button>
+          <button type="button" class="opt nao" id="b1nao" aria-pressed="false"><kbd>N</kbd>Não</button>
+        </div>
+      </div>
+
+      <div class="q" id="blocoTipo" hidden>
+        <b>Tipo de oferta</b>
+        <div class="row" id="tipos"></div>
+      </div>
+
+      <div class="q" id="blocoValor" hidden>
+        <b>Valor ofertado</b>
+        <input type="text" id="valor" placeholder="ex.: 30%  ou  $15  (vazio se não disse)" autocomplete="off">
+        <small>Escreva como o agente falou. Se ofereceu mais de um, o maior.</small>
+      </div>
+
+      <div class="q">
+        <label class="row" style="align-items:center;gap:8px;font-size:13px">
+          <input type="checkbox" id="duvida"> Fiquei em dúvida neste
+        </label>
+      </div>
+
+      <div class="nav">
+        <button type="button" class="btn" id="ant">← Anterior</button>
+        <button type="button" class="btn pri" id="prox">Salvar e próxima ↵</button>
+        <button type="button" class="btn" id="pular">Próxima sem rótulo</button>
+      </div>
+      <div class="done" id="fim" hidden>Tudo rotulado. Pode fechar; o Claude lê daqui.</div>
+
+      <div class="def">
+        <b>Conta como oferta:</b> parcial (fica com o produto e recebe % ou valor de volta), restocking como caminho, reenvio no lugar do reembolso, informar a taxa de restocking enquanto o reembolso ainda não saiu, troca, produto grátis/bônus, desconto na próxima, prazo estendido, e também <b>reembolso total oferecido</b>.<br>
+        <b>Não conta:</b> sondar o motivo, pedir dados, explicar garantia/política, confirmar um reembolso já combinado, avisar que um reembolso (com ou sem taxa) JÁ FOI processado, pedir para devolver o produto, reenviar quando o cliente só perguntou do pedido (sem pedir reembolso).<br>
+        A mesma oferta repetida (reexplicada ou no follow-up) continua sendo <b>Sim</b> em cada mensagem.<br>Atalhos: <b>S</b>/<b>N</b>, <b>1–9</b> tipo, <b>Enter</b> salva, <b>←</b> volta.
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const DADOS = __DADOS__;
+const TIPOS = [
+  ["parcial","Parcial (fica com o produto + % ou $ de volta)"],["restocking","Restocking"],
+  ["reenvio","Reenvio / resolver o problema"],["troca","Troca (outro produto ou substituição)"],["bonus","Produto grátis / bônus (algo a mais)"],["desconto_proxima","Desconto na próxima"],
+  ["prazo","Prazo estendido"],["reembolso_total","Reembolso total"],["outro","Outro"]
+];
+// fila: cada mensagem de agente vira um item
+const fila = [];
+DADOS.casos.forEach((c, ci) => c.msgs.forEach((m, mi) => { if (m.q !== "c") fila.push({ ci, mi, key: c.conv + "-" + mi }); }));
+const rot = {};            // key -> rótulo salvo
+let pos = 0, lang = "pt", db = null, podeGravar = true;
+let atual = { b1: null, b2: null, valor: "", duvida: false };
+const $ = id => document.getElementById(id);
+
+function lerPos() { try { const p = parseInt(localStorage.getItem("pos") || "0", 10); if (p >= 0 && p < fila.length) pos = p; } catch (e) {} }
+function gravarPos() { try { localStorage.setItem("pos", String(pos)); } catch (e) {} }
+
+function renderTipos() {
+  $("tipos").innerHTML = "";
+  TIPOS.forEach(([k, lab], i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt"; b.id = "t_" + k;
+    b.setAttribute("aria-pressed", String(atual.b2 === k));
+    const kb = document.createElement("kbd"); kb.textContent = String(i + 1);
+    b.append(kb, document.createTextNode(lab));
+    b.onclick = () => { atual.b2 = k; renderPainel(); };
+    $("tipos").append(b);
+  });
+}
+function renderPainel() {
+  $("b1sim").setAttribute("aria-pressed", String(atual.b1 === "sim"));
+  $("b1nao").setAttribute("aria-pressed", String(atual.b1 === "nao"));
+  $("blocoTipo").hidden = atual.b1 !== "sim";
+  $("blocoValor").hidden = atual.b1 !== "sim";
+  renderTipos();
+  if ($("valor").value !== atual.valor) $("valor").value = atual.valor;
+  $("duvida").checked = !!atual.duvida;
+  $("prox").disabled = !podeGravar || !atual.b1 || (atual.b1 === "sim" && !atual.b2);
+}
+function renderConversa() {
+  const it = fila[pos], c = DADOS.casos[it.ci];
+  $("convid").textContent = "conv " + (c.display || c.conv);
+  $("canal").textContent = c.canal || "";
+  $("criada").textContent = c.criada || "";
+  $("gabtag").hidden = !c.gabarito;
+  const th = $("thread"); th.innerHTML = "";
+  let alvoEl = null;
+  c.msgs.forEach((m, mi) => {
+    const d = document.createElement("div");
+    d.className = "m " + (m.q === "c" ? "c" : "a") + (mi === it.mi ? " alvo" : "") + (mi > it.mi ? " depois" : "");
+    const w = document.createElement("div"); w.className = "who";
+    const s1 = document.createElement("span"); s1.className = "quem"; s1.textContent = m.q === "c" ? "CLIENTE" : "AGENTE";
+    const s2 = document.createElement("span"); s2.textContent = m.t || "";
+    w.append(s1, s2);
+    if (mi === it.mi) { const ab = document.createElement("span"); ab.className = "alvobadge"; ab.textContent = "CLASSIFIQUE ESTA"; w.append(ab); }
+    const k = c.conv + "-" + mi;
+    if (m.q !== "c" && rot[k]) { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = rot[k].b1 === "sim" ? ("oferta · " + (rot[k].b2 || "")) : "sem oferta"; w.append(tg); }
+    const tx = document.createElement("div");
+    tx.textContent = (lang === "pt" ? (m.pt || m.x) : (m.x || m.pt)) || "";
+    d.append(w, tx); th.append(d);
+    if (mi === it.mi) alvoEl = d;
+  });
+  if (alvoEl) alvoEl.scrollIntoView({ block: "start" });
+  const doAg = c.msgs.map((m, i) => i).filter(i => c.msgs[i].q !== "c");
+  $("posinfo").textContent = "Mensagem " + (doAg.indexOf(it.mi) + 1) + " de " + doAg.length + " do agente nesta conversa. As do cliente são só contexto.";
+}
+function carregarAtual() {
+  const r = rot[fila[pos].key];
+  atual = r ? { b1: r.b1, b2: r.b2 || null, valor: r.valor || "", duvida: !!r.duvida } : { b1: null, b2: null, valor: "", duvida: false };
+}
+function renderProgresso() {
+  const n = fila.filter(f => rot[f.key]).length;
+  $("contagem").textContent = n + " / " + fila.length;
+  $("barra").style.width = (100 * n / fila.length) + "%";
+  $("fim").hidden = n < fila.length;
+}
+function ir(p) { pos = Math.max(0, Math.min(fila.length - 1, p)); gravarPos(); carregarAtual(); renderConversa(); renderPainel(); }
+
+async function salvar() {
+  if ($("prox").disabled) return;
+  const it = fila[pos], c = DADOS.casos[it.ci];
+  const doc = { conv: c.conv, idx: it.mi, b1: atual.b1, b2: atual.b1 === "sim" ? atual.b2 : null,
+    valor: atual.b1 === "sim" ? (atual.valor || "").trim() : "", duvida: !!atual.duvida,
+    versao: DADOS.versao, ts: new Date().toISOString() };
+  rot[it.key] = doc; renderProgresso();
+  if (db) {
+    try { await db.collection("rotulos_msg").doc(it.key).set(doc); $("status").textContent = "Salvo"; $("status").className = "status"; }
+    catch (e) {
+      if (e && e.code === "invalid_argument") { podeGravar = false; $("status").textContent = "Você não tem permissão para gravar aqui."; }
+      else { $("status").textContent = "Não salvou (" + (e && e.code || "erro") + "). Tente de novo."; }
+      $("status").className = "status err";
+      delete rot[it.key]; renderProgresso(); renderPainel(); return;
+    }
+  }
+  const prox = fila.findIndex((f, i) => i > pos && !rot[f.key]);
+  ir(prox >= 0 ? prox : Math.min(pos + 1, fila.length - 1));
+}
+
+$("b1sim").onclick = () => { atual.b1 = "sim"; renderPainel(); };
+$("b1nao").onclick = () => { atual.b1 = "nao"; atual.b2 = null; atual.valor = ""; renderPainel(); };
+$("valor").oninput = e => { atual.valor = e.target.value; };
+$("duvida").onchange = e => { atual.duvida = e.target.checked; };
+$("prox").onclick = salvar;
+$("ant").onclick = () => ir(pos - 1);
+$("pular").onclick = () => { const p = fila.findIndex(f => !rot[f.key]); if (p >= 0) ir(p); };
+$("lpt").onclick = () => { lang = "pt"; $("lpt").setAttribute("aria-pressed","true"); $("len").setAttribute("aria-pressed","false"); renderConversa(); };
+$("len").onclick = () => { lang = "en"; $("len").setAttribute("aria-pressed","true"); $("lpt").setAttribute("aria-pressed","false"); renderConversa(); };
+document.addEventListener("keydown", e => {
+  if (e.target && e.target.id === "valor") { if (e.key === "Enter") { e.preventDefault(); salvar(); } return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "s") { atual.b1 = "sim"; renderPainel(); }
+  else if (k === "n") { atual.b1 = "nao"; atual.b2 = null; atual.valor = ""; renderPainel(); }
+  else if (/^[1-9]$/.test(k) && atual.b1 === "sim") { atual.b2 = TIPOS[+k - 1][0]; renderPainel(); if (["parcial","desconto_proxima"].includes(atual.b2)) $("valor").focus(); }
+  else if (e.key === "Enter") { e.preventDefault(); salvar(); }
+  else if (e.key === "ArrowLeft") ir(pos - 1);
+});
+
+lerPos(); carregarAtual(); renderConversa(); renderPainel(); renderProgresso();
+
+(async () => {
+  try {
+    db = await (window.claude && window.claude.use ? window.claude.use("db") : null);
+  } catch (e) { db = null; }
+  if (!db) { $("status").textContent = "Armazenamento indisponível: os rótulos não serão salvos nesta visita."; $("status").className = "status err"; podeGravar = false; renderPainel(); return; }
+  $("status").textContent = "Conectado";
+  db.collection("rotulos_msg").onSnapshot(snap => {
+    snap.docs.forEach(d => { const v = d.data(); if (v) rot[d.id] = v; });
+    renderProgresso();
+    if (!rot[fila[pos].key] || (atual.b1 === null)) { carregarAtual(); renderPainel(); }
+    renderConversa();
+  }, e => { $("status").textContent = "Conexão perdida com o armazenamento (" + e.code + "). Recarregue a página."; $("status").className = "status err"; });
+})();
+</script>

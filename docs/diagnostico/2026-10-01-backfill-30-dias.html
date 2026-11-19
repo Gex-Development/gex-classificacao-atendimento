@@ -1,0 +1,308 @@
+<title>Diagnóstico do motor de atendimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;650;750&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: relatório em coluna única (900px), seções numeradas só onde é sequência real; tabelas com barra empilhada de confiança */
+:root {
+  --bg: #f6f7f5; --panel: #ffffff; --ink: #1b2420; --muted: #5d6a64; --line: #dde3df;
+  --accent: #23614f; --accent-soft: #e3efe9;
+  --ok: #2f7d4f; --warn: #b07a12; --crit: #b2412f; --info: #3a64a8;
+  --alta: #2f7d4f; --conf: #d7a83a; --indef: #c9574a; --fato: #6b7d75;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --panel: #1a211e; --ink: #e5ebe8; --muted: #9aa8a1; --line: #2c3632;
+  --accent: #6cc3a3; --accent-soft: #1d3a31; --ok: #62c38b; --warn: #e3b14c; --crit: #ec7d6b; --info: #7ea6e8;
+  --alta: #4fb27b; --conf: #d9ae47; --indef: #e0705f; --fato: #8fa39a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121715; --panel: #1a211e; --ink: #e5ebe8; --muted: #9aa8a1; --line: #2c3632;
+  --accent: #6cc3a3; --accent-soft: #1d3a31; --ok: #62c38b; --warn: #e3b14c; --crit: #ec7d6b; --info: #7ea6e8;
+  --alta: #4fb27b; --conf: #d9ae47; --indef: #e0705f; --fato: #8fa39a; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); padding-inline: 16px; padding-block: 28px 64px }
+.wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 40px }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em }
+h1 { font-size: 30px; font-weight: 750; line-height: 1.15 }
+h2 { font-size: 21px; font-weight: 700 }
+h3 { font-size: 16px; font-weight: 650 }
+p { margin: 0; max-width: 68ch }
+.eyebrow { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+section { display: grid; gap: 16px; min-width: 0 }
+.lead { color: var(--muted); font-size: 16px }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; font-family: var(--f-mono); font-size: 13px; color: var(--muted) }
+.facts b { color: var(--ink); font-weight: 500 }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 12px; min-width: 0 }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px }
+.measure { display: grid; gap: 6px }
+.measure .big { font-family: var(--f-display); font-size: 30px; font-weight: 750; font-variant-numeric: tabular-nums }
+.measure .what { font-size: 13.5px; color: var(--muted) }
+.mono { font-family: var(--f-mono); font-size: 12.5px }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted) }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel) }
+table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 13.5px; table-layout: fixed }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-size: 11.5px; font-family: var(--f-mono); font-weight: 500; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; background: var(--bg) }
+tr.grp td { background: var(--accent-soft); font-family: var(--f-display); font-weight: 650; font-size: 13.5px; color: var(--ink) }
+tr:last-child td { border-bottom: 0 }
+td.ind { font-weight: 600; min-width: 170px }
+td.ind small { display: block; font-weight: 400; color: var(--muted); font-size: 12px }
+.bar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; background: var(--line); min-width: 120px }
+.bar i { display: block; height: 100% }
+.bar .a { background: var(--alta) } .bar .c { background: var(--conf) } .bar .d { background: var(--indef) } .bar .f { background: var(--fato) }
+.barlbl { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap }
+.chip { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid currentColor }
+.chip.ok { color: var(--ok) } .chip.warn { color: var(--warn) } .chip.crit { color: var(--crit) } .chip.info { color: var(--info) }
+ol.plain, ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 72ch }
+.flow { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px }
+.flow svg { display: block; min-width: 760px; width: 100%; height: auto }
+.flow text { font-family: var(--f-body); fill: var(--ink) }
+.flow .t-muted { fill: var(--muted) }
+.callout { border-left: 3px solid var(--crit); padding: 4px 0 4px 14px; display: grid; gap: 6px }
+.callout.warn { border-left-color: var(--warn) } .callout.ok { border-left-color: var(--ok) }
+.phase { display: grid; gap: 8px }
+.phase h3 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+@media (max-width: 600px) { h1 { font-size: 24px } .measure .big { font-size: 26px } }
+</style>
+
+<div class="wrap">
+
+<header style="display:grid;gap:12px">
+  <span class="eyebrow">Motor de classificação de atendimentos · backfill local 31/08 a 30/09/2026</span>
+  <h1>Diagnóstico do motor depois do backfill de 30 dias</h1>
+  <p class="lead">O que cada indicador da spec entrega hoje, de onde vem, o quanto dá para confiar nele e o que precisa mudar antes de abrir o dashboard.</p>
+  <div class="facts">
+    <span><b>17.214</b> casos reais</span><span><b>145,7 mil</b> mensagens</span><span><b>1,49 mi</b> respostas do Jev</span>
+    <span><b>12.323</b> casos com pedido</span><span><b>US$ 94,42</b> de custo</span><span>catálogo <b>v3</b> · lista de motivos <b>v3.12</b></span>
+  </div>
+</header>
+
+<section>
+  <h2>De onde vem cada indicador</h2>
+  <p>Só existe "confiança" onde há IA. O que vem do banco é fato: o risco ali é dado faltando ou atrasado, não erro de leitura.</p>
+  <div class="flow" role="img" aria-label="Fluxo: Chatwoot e lake alimentam quatro tipos de leitura, que geram os indicadores">
+    <svg viewBox="0 0 980 360" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <!-- fontes -->
+      <rect x="10" y="40" width="170" height="110" rx="8" fill="var(--bg)" stroke="var(--line)"/>
+      <text x="24" y="66" font-weight="650" font-size="14">Chatwoot</text>
+      <text x="24" y="88" font-size="12" class="t-muted">texto das conversas,</text>
+      <text x="24" y="104" font-size="12" class="t-muted">horários, agente, caixa</text>
+      <rect x="10" y="200" width="170" height="110" rx="8" fill="var(--bg)" stroke="var(--line)"/>
+      <text x="24" y="226" font-weight="650" font-size="14">Lake (AWS)</text>
+      <text x="24" y="248" font-size="12" class="t-muted">pedidos, estornos,</text>
+      <text x="24" y="264" font-size="12" class="t-muted">disputas, envio, ofertas</text>
+      <!-- leituras -->
+      <rect x="250" y="14" width="240" height="72" rx="8" fill="var(--panel)" stroke="var(--fato)" stroke-width="1.6"/>
+      <text x="264" y="40" font-weight="650" font-size="13.5">Regras sobre o banco</text>
+      <text x="264" y="60" font-size="12" class="t-muted">contas e datas, sem IA → fato</text>
+      <rect x="250" y="102" width="240" height="72" rx="8" fill="var(--panel)" stroke="var(--alta)" stroke-width="1.6"/>
+      <text x="264" y="128" font-weight="650" font-size="13.5">Jev por mensagem</text>
+      <text x="264" y="148" font-size="12" class="t-muted">21 perguntas em cada mensagem</text>
+      <rect x="250" y="190" width="240" height="72" rx="8" fill="var(--panel)" stroke="var(--info)" stroke-width="1.6"/>
+      <text x="264" y="216" font-weight="650" font-size="13.5">Regras sobre o Jev</text>
+      <text x="264" y="236" font-size="12" class="t-muted">contagem e sequência das marcas</text>
+      <rect x="250" y="278" width="240" height="72" rx="8" fill="var(--panel)" stroke="var(--warn)" stroke-width="1.6"/>
+      <text x="264" y="304" font-weight="650" font-size="13.5">Jev no caso inteiro + LLM</text>
+      <text x="264" y="324" font-size="12" class="t-muted">motivo, salvável… · valor da oferta</text>
+      <!-- indicadores -->
+      <text x="560" y="40" font-size="12.5">Valor em jogo, estornado, retido, desfecho,</text>
+      <text x="560" y="56" font-size="12.5">quem estornou, tempos, sumido, cobranças</text>
+      <text x="560" y="128" font-size="12.5">Pediu reembolso, ameaçou disputa, saúde,</text>
+      <text x="560" y="144" font-size="12.5">acusou golpe, não reconhece, irritação, tom</text>
+      <text x="560" y="216" font-size="12.5">Tentou reter, tipo da 1ª oferta, rodadas,</text>
+      <text x="560" y="232" font-size="12.5">aceitou (texto + confirmação no banco)</text>
+      <text x="560" y="304" font-size="12.5">Motivo, submotivo, era salvável, por que perdeu,</text>
+      <text x="560" y="320" font-size="12.5">satisfação · valor ofertado (US$ ou %)</text>
+      <!-- setas -->
+      <path d="M180,80 C215,80 215,50 248,50" fill="none" stroke="var(--muted)" marker-end="url(#ar)"/>
+      <path d="M180,250 C215,250 215,60 248,60" fill="none" stroke="var(--muted)" marker-end="url(#ar)"/>
+      <path d="M180,100 C215,100 215,138 248,138" fill="none" stroke="var(--muted)" marker-end="url(#ar)"/>
+      <path d="M370,174 L370,188" fill="none" stroke="var(--muted)" marker-end="url(#ar)"/>
+      <path d="M180,120 C215,120 215,314 248,314" fill="none" stroke="var(--muted)" marker-end="url(#ar)"/>
+      <path d="M180,280 C215,280 215,324 248,324" fill="none" stroke="var(--muted)" marker-end="url(#ar)"/>
+      <path d="M490,50 L552,50" fill="none" stroke="var(--muted)" marker-end="url(#ar)"/>
+      <path d="M490,138 L552,138" fill="none" stroke="var(--muted)" marker-end="url(#ar)"/>
+      <path d="M490,226 L552,226" fill="none" stroke="var(--muted)" marker-end="url(#ar)"/>
+      <path d="M490,314 L552,314" fill="none" stroke="var(--muted)" marker-end="url(#ar)"/>
+    </svg>
+  </div>
+</section>
+
+<section>
+  <h2>Três números diferentes que eu misturei</h2>
+  <p>O "97% vs 81%" e o "76% indefinido" vieram de medidas diferentes. Daqui para frente, cada indicador é lido pelas duas primeiras abaixo; a terceira foi descartada.</p>
+  <div class="cols">
+    <div class="card measure">
+      <span class="eyebrow">1 · Confiança do indicador no caso</span>
+      <span class="big">91%</span>
+      <span class="what">dos casos têm "pediu reembolso" decidido com confiança alta. <b>É o que o dashboard usa.</b> O caso conta como "pediu" se alguma mensagem do cliente pediu, então vale a mensagem mais clara.</span>
+    </div>
+    <div class="card measure">
+      <span class="eyebrow">2 · Acerto contra rótulo humano</span>
+      <span class="big">97%</span>
+      <span class="what">29 de 30 casos rotulados por você. Mede se a resposta está <b>certa</b>, não se o Jev está seguro. Para a maioria dos indicadores ainda não existe rótulo.</span>
+    </div>
+    <div class="card measure">
+      <span class="eyebrow">Descartado · Confiança por mensagem e o "pior de todos"</span>
+      <span class="big" style="color:var(--muted)">81% · 76%</span>
+      <span class="what">81% é a confiança em <b>cada mensagem</b>, inclusive "ok, obrigado", onde a pergunta nem se aplica. 76% "indefinido" era um selo único por caso igual à <b>pior</b> das ~90 respostas, incluindo perguntas fora do dashboard. Não diz nada sobre nenhum indicador.</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Indicador por indicador</h2>
+  <p>A barra divide os casos pela confiança com que o Jev decidiu aquele indicador, valha a resposta "sim" ou "não". Confiança alta quer dizer que o Jev está seguro, não que está certo: quem diz se está certo é a coluna "acerto humano". "Resposta sim em X%" é o resultado: em quantos casos o indicador deu sim.</p>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--alta)"></span>confiança alta (≥ 85%)</span>
+    <span><span class="sw" style="background:var(--conf)"></span>a confirmar (65–85%)</span>
+    <span><span class="sw" style="background:var(--indef)"></span>indefinido (&lt; 65%)</span>
+    <span><span class="sw" style="background:var(--fato)"></span>fato do banco, sem IA</span>
+  </div>
+  <div class="tbl">
+  <table>
+    <colgroup><col style="width:22%"><col style="width:19%"><col style="width:11%"><col style="width:11%"><col style="width:37%"></colgroup>
+    <thead><tr><th>Indicador</th><th>Confiança no caso</th><th>Acerto humano</th><th>Meta</th><th>Situação e o que fazer</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="5">Do banco: lake e Chatwoot, sem IA</td></tr>
+      <tr><td class="ind">Pedido identificado<small>lake por e-mail/telefone; sem match, LLM extrai o nº do pedido e o Jev escolhe entre pedidos parecidos</small></td>
+        <td><div class="bar"><i class="f" style="width:72%"></i></div><div class="barlbl">72% dos casos com pedido</div></td>
+        <td class="mono">não auditado</td><td class="mono">79% (SC-002)</td>
+        <td><span class="chip warn">abaixo da meta</span> Era 60% antes de juntar a pessoa e repetir a Ficha. O que falta: estornos do lake parados desde 29/09, pedidos de call center fora do lake, cliente que comprou com outro e-mail.</td></tr>
+      <tr><td class="ind">Dinheiro do caso<small>valor em jogo, estornado (com e sem imposto), retido, desfecho</small></td>
+        <td><div class="bar"><i class="f" style="width:100%"></i></div><div class="barlbl">fato</div></td>
+        <td class="mono">não auditado</td><td class="mono">zero divergência (SC-003)</td>
+        <td><span class="chip warn">corrigido, falta auditar</span> Dois erros achados e corrigidos: estorno sem imposto (22 reembolsos totais apareciam como parciais) e arredondamento que criou um falso restocking. Falta conferir uma amostra contra a BuyGoods.</td></tr>
+      <tr><td class="ind">Quem estornou, estorno antes do contato, devolução<small>notas da BuyGoods no lake</small></td>
+        <td><div class="bar"><i class="f" style="width:100%"></i></div><div class="barlbl">fato</div></td>
+        <td class="mono">—</td><td class="mono">—</td>
+        <td><span class="chip ok">ok</span> Autor ainda vem pelo nome nas notas; o e-mail do agente da BuyGoods depende da ingestão retroativa.</td></tr>
+      <tr><td class="ind">Tempos, sumido, voltou, cobranças<small>horários do Chatwoot + regra</small></td>
+        <td><div class="bar"><i class="f" style="width:100%"></i></div><div class="barlbl">fato</div></td>
+        <td class="mono">—</td><td class="mono">—</td>
+        <td><span class="chip ok">ok</span></td></tr>
+
+      <tr class="grp"><td colspan="5">Jev lendo as mensagens: o caso "tem" se alguma mensagem tem</td></tr>
+      <tr><td class="ind">Pediu reembolso</td>
+        <td><div class="bar"><i class="a" style="width:90.7%"></i><i class="c" style="width:6.2%"></i><i class="d" style="width:3.1%"></i></div><div class="barlbl">91% alta · 6% a confirmar · 3% indefinido · resposta sim em 60% dos casos</div></td>
+        <td class="mono">97% (30)</td><td class="mono">90%</td>
+        <td><span class="chip ok">pronto para usar</span></td></tr>
+      <tr><td class="ind">Ameaçou disputa</td>
+        <td><div class="bar"><i class="a" style="width:93.7%"></i><i class="c" style="width:4.4%"></i><i class="d" style="width:1.9%"></i></div><div class="barlbl">94% alta · 4% a confirmar · 2% indefinido · resposta sim em 14%</div></td>
+        <td class="mono">sem rótulo</td><td class="mono">90%</td>
+        <td><span class="chip info">usar com aviso</span> Confiança alta, falta medir o acerto.</td></tr>
+      <tr><td class="ind">Falou de saúde</td>
+        <td><div class="bar"><i class="a" style="width:91%"></i><i class="c" style="width:5.9%"></i><i class="d" style="width:3.1%"></i></div><div class="barlbl">91% alta · 6% a confirmar · 3% indefinido · resposta sim em 16%</div></td>
+        <td class="mono">sem rótulo</td><td class="mono">90%</td>
+        <td><span class="chip info">usar com aviso</span></td></tr>
+      <tr><td class="ind">Acusou golpe <small>pergunta nova da v3</small></td>
+        <td><div class="bar"><i class="a" style="width:90.1%"></i><i class="c" style="width:6.7%"></i><i class="d" style="width:3.1%"></i></div><div class="barlbl">90% alta · 7% a confirmar · 3% indefinido · resposta sim em 14%</div></td>
+        <td class="mono">sem rótulo</td><td class="mono">90%</td>
+        <td><span class="chip info">usar com aviso</span></td></tr>
+      <tr><td class="ind">Não reconhece a compra</td>
+        <td><div class="bar"><i class="a" style="width:81.1%"></i><i class="c" style="width:13.2%"></i><i class="d" style="width:5.7%"></i></div><div class="barlbl">81% alta · 13% a confirmar · 6% indefinido · resposta sim em 16%</div></td>
+        <td class="mono">sem rótulo</td><td class="mono">90%</td>
+        <td><span class="chip info">usar com aviso</span></td></tr>
+      <tr><td class="ind">Informou devolução · Já recebeu estorno</td>
+        <td><div class="bar"><i class="a" style="width:96.5%"></i><i class="c" style="width:2.5%"></i><i class="d" style="width:1%"></i></div><div class="barlbl">97% alta · 2% a confirmar · 1% indefinido</div></td>
+        <td class="mono">sem rótulo</td><td class="mono">90%</td>
+        <td><span class="chip info">usar com aviso</span></td></tr>
+      <tr><td class="ind">Irritação do cliente (0 a 4)<small>na entrada e na saída do caso</small></td>
+        <td><div class="bar"><i class="a" style="width:48.2%"></i><i class="c" style="width:28.8%"></i><i class="d" style="width:23%"></i></div><div class="barlbl">48% alta · 29% a confirmar · 23% indefinido (1ª mensagem)</div></td>
+        <td class="mono">sem rótulo</td><td class="mono">—</td>
+        <td><span class="chip crit">não implementado</span> O Jev responde em toda mensagem, mas <b>o valor nunca foi levado ao caso</b>: o campo está vazio nos 17 mil. Escala 0–4 não se mede por faixa (o Jev divide entre níveis vizinhos): vira média ponderada.</td></tr>
+
+      <tr class="grp"><td colspan="5">Regras em cima das marcas do Jev</td></tr>
+      <tr><td class="ind">Tentou reter<small>alguma mensagem do agente fez oferta</small></td>
+        <td><div class="bar"><i class="a" style="width:84.2%"></i><i class="c" style="width:9.6%"></i><i class="d" style="width:6.3%"></i></div><div class="barlbl">84% alta · 10% a confirmar · 6% indefinido · resposta sim em 43%</div></td>
+        <td class="mono">92% (40)</td><td class="mono">90%</td>
+        <td><span class="chip ok">pronto para usar</span></td></tr>
+      <tr><td class="ind">Tipo da 1ª oferta</td>
+        <td><div class="bar"><i class="a" style="width:79.5%"></i><i class="c" style="width:15.6%"></i><i class="d" style="width:5%"></i></div><div class="barlbl">80% alta · 16% a confirmar · 5% indefinido (7.271 casos com oferta)</div></td>
+        <td class="mono">90% (40)</td><td class="mono">90%</td>
+        <td><span class="chip ok">pronto para usar</span></td></tr>
+      <tr><td class="ind">Rodadas de negociação</td>
+        <td><div class="barlbl">herda "fez oferta" e "tipo"</div></td>
+        <td class="mono">88% (40)</td><td class="mono">95% (SC-004)</td>
+        <td><span class="chip warn">abaixo da meta</span> Os erros da prova eram de régua (reforço contado como rodada nova). Revisar com 20 casos.</td></tr>
+      <tr><td class="ind">Aceitou a oferta<small>texto do cliente + confirmação pelo estorno no banco</small></td>
+        <td><div class="bar"><i class="a" style="width:61.6%"></i><i class="c" style="width:18.8%"></i><i class="d" style="width:19.6%"></i></div><div class="barlbl">62% alta · 19% a confirmar · 20% indefinido (estágio do cliente)</div></td>
+        <td class="mono">83% (30)*</td><td class="mono">90%</td>
+        <td><span class="chip crit">investigar</span> 2.534 casos aceitaram pelo texto: <b>946 confirmados</b> pelo banco, <b>727 sem o estorno combinado</b> ("aceite não cumprido") e 861 sem pedido para conferir. 727 é alto demais: pode ser falha real do atendimento (como o caso do Gelagen) ou a regra de confirmação estreita demais. <span class="mono">*gabarito antigo enviesado</span></td></tr>
+      <tr><td class="ind">Valor ofertado (US$ ou %)<small>LLM lê o número na mensagem</small></td>
+        <td><div class="barlbl">extração, sem faixa</div></td>
+        <td class="mono">93% (43)</td><td class="mono">—</td>
+        <td><span class="chip warn">quase pronto</span> 782 ofertas ficaram sem valor (resposta mal formatada do LLM). Passada de correção de centavos.</td></tr>
+
+      <tr class="grp"><td colspan="5">Jev lendo o caso inteiro (fechamento)</td></tr>
+      <tr><td class="ind">Motivo</td>
+        <td><div class="bar"><i class="a" style="width:64%"></i><i class="c" style="width:16%"></i><i class="d" style="width:20%"></i></div><div class="barlbl">64% alta · 16% a confirmar · 20% indefinido (teste de 723 casos)</div></td>
+        <td class="mono">12/12 na alta · 59% nos difíceis</td><td class="mono">85% total · 90% na alta (SC-006)</td>
+        <td><span class="chip warn">usar só a faixa alta</span> Na v2 era 57% alta. <b>A confiança não foi gravada por caso no backfill</b>: o número vem do teste. Acerto total ainda não medido (os rótulos foram só de casos difíceis).</td></tr>
+      <tr><td class="ind">Submotivo</td>
+        <td><div class="bar"><i class="a" style="width:74%"></i><i class="c" style="width:12%"></i><i class="d" style="width:14%"></i></div><div class="barlbl">74% alta · 12% a confirmar · 14% indefinido (entre motivos com submotivo)</div></td>
+        <td class="mono">49% nos difíceis</td><td class="mono">—</td>
+        <td><span class="chip warn">usar só a faixa alta</span> Mesmo problema: confiança não gravada.</td></tr>
+      <tr><td class="ind">Era salvável · Por que perdeu · Motivo real diferente · Satisfação final</td>
+        <td><div class="barlbl">preenchido em 16.654 casos, confiança não gravada</div></td>
+        <td class="mono">sem rótulo</td><td class="mono">—</td>
+        <td><span class="chip crit">não usar ainda</span> "Não medido" quer dizer duas coisas: a confiança se perde no caminho (não é gravada) e nunca rotulamos nenhum caso para essas perguntas.</td></tr>
+
+      <tr class="grp"><td colspan="5">Qualidade do agente, por mensagem</td></tr>
+      <tr><td class="ind">Tom do agente (0 a 4)</td>
+        <td><div class="bar"><i class="a" style="width:13.2%"></i><i class="c" style="width:36.9%"></i><i class="d" style="width:49.9%"></i></div><div class="barlbl">13% alta · 37% a confirmar · 50% indefinido</div></td>
+        <td class="mono">sem rótulo</td><td class="mono">—</td>
+        <td><span class="chip crit">não usar ainda</span> Escala: medir por média, não por faixa. Depois rotular 50.</td></tr>
+      <tr><td class="ind">Respondeu o que foi perguntado</td>
+        <td><div class="bar"><i class="a" style="width:33.7%"></i><i class="c" style="width:41.6%"></i><i class="d" style="width:24.6%"></i></div><div class="barlbl">34% alta · 42% a confirmar · 25% indefinido</div></td>
+        <td class="mono">sem rótulo</td><td class="mono">—</td>
+        <td><span class="chip crit">não usar ainda</span> Pergunta vaga: reescrever com critério objetivo.</td></tr>
+      <tr><td class="ind">Intenção, abertura, promessa do anúncio, fora da política, justificativa<small>A1, A8, A9, B5, B8</small></td>
+        <td><div class="barlbl">53% a 91% alta por mensagem</div></td>
+        <td class="mono">—</td><td class="mono">—</td>
+        <td><span class="chip warn">pago e não usado</span> Rodam em toda mensagem e não alimentam nenhum indicador. Decidir: usar no dashboard de qualidade ou cortar (corta custo).</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>O que saiu do esperado</h2>
+  <div class="cols">
+    <div class="callout"><h3>Confiança por indicador não existe no banco</h3><p>Gravamos um selo único por caso, a pior das ~90 respostas. O filtro "só alta confiança" do dashboard esconderia 76% dos casos sem motivo nenhum. A confiança do motivo e do submotivo nem chega a ser gravada.</p></div>
+    <div class="callout"><h3>Irritação nunca chegou ao caso</h3><p>A spec pede irritação na entrada e na saída. O Jev responde em toda mensagem, mas a regra que leva o valor ao Extrato não foi implementada.</p></div>
+    <div class="callout"><h3>727 aceites sem o estorno combinado</h3><p>29% dos aceites pelo texto não têm o estorno parcial no banco. Pode ser problema real do atendimento ou regra estreita demais. Precisa de uma amostra de 20.</p></div>
+    <div class="callout warn"><h3>Custo 2,4× acima da meta</h3><p>~US$ 4,7 por mil casos contra a meta de US$ 2 (SC-008). Pesam: perguntas que não alimentam nada, valor da oferta lido em toda repetição e o fechamento com histórico longo.</p></div>
+    <div class="callout warn"><h3>Pedido achado em 72%</h3><p>Meta de 79% (SC-002). Parte é do lake: estornos parados desde 29/09 e call center fora. Parte é cliente que comprou com outro e-mail.</p></div>
+    <div class="callout warn"><h3>Nenhuma pergunta certificada</h3><p>A regra atual pede 200 rótulos por pergunta (8 mil no total). A proposta de emenda está anotada: 8 perguntas do dashboard, 50 casos cada, medindo só a faixa alta.</p></div>
+    <div class="callout ok"><h3>O que ficou melhor que o previsto</h3><p>Motivo de 57% para 64% com confiança alta, sem nenhum erro nos casos de alta que você rotulou. Backfill local em ~3 a 4 min por dia útil. Pediu reembolso, oferta e tipo de oferta prontos.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Para abrir o dashboard</h2>
+  <div class="card phase">
+    <h3>Já dá para usar <span class="chip ok">com aviso "em certificação"</span></h3>
+    <p>Dinheiro e desfecho, tempos, pedido identificado, pediu reembolso, tentou reter, tipo da 1ª oferta, ameaçou disputa, saúde, acusou golpe, não reconhece a compra. Motivo e submotivo só na faixa alta.</p>
+  </div>
+  <div class="card phase">
+    <h3>Corrigir antes (sem rodar o backfill de novo) <span class="chip warn">~1 dia de trabalho · ~US$ 15</span></h3>
+    <ol class="plain">
+      <li><b>Confiança gravada por indicador</b> no Extrato, calculada como nesta página, no lugar do selo único. Recalculada das marcas que já estão gravadas.</li>
+      <li><b>Gravar a confiança do motivo e do submotivo</b> e refazer só o fechamento dos 17 mil casos (~US$ 15).</li>
+      <li><b>Levar a irritação ao caso</b> como média ponderada, na entrada e na saída.</li>
+      <li><b>Investigar os 727 aceites não cumpridos</b> com 20 casos e ajustar a regra se for ela.</li>
+      <li><b>Passada de correção</b> das 782 ofertas sem valor e dos casos com falha de extração.</li>
+    </ol>
+  </div>
+  <div class="card phase">
+    <h3>Não usar ainda <span class="chip crit">precisa de rótulo ou de reescrita</span></h3>
+    <p>Era salvável, por que perdeu, motivo real diferente, satisfação, tom do agente, respondeu o perguntado. Cada um precisa de 50 casos rotulados no esquema "bater o olho", e tom e "respondeu" precisam ser reescritos antes.</p>
+  </div>
+</section>
+
+<footer class="mono" style="color:var(--muted)">Fonte: banco local gex_atendimento (MySQL 127.0.0.1:53306) depois do backfill de 31/08 a 30/09; acerto humano da prova SC-012 e do rotulador de motivo (39 casos difíceis); confiança do motivo do teste de 723 casos com a lista atual e a Ficha. Cortes de confiança: 85% e 65%, iguais para todas as perguntas até a certificação.</footer>
+</div>

@@ -1,0 +1,159 @@
+# Taxonomia de motivos v1 (gerada por scripts/gera_catalogo_v1.py). Submotivos serão refeitos por cluster.
+versao: v1
+fonte: 'Cardápio v7 + livro v4.2 · 2026-09-29 · fronteira do Gabriel: julgar o preço/câmbio = Cobrança & Preço;
+  aperto financeiro só sem julgar o preço'
+motivos:
+- nome: Cancelamento sem motivo declarado
+  criterio: 'The customer asks to cancel, return or get a refund and gives NO reason anywhere in the conversation,
+    even after being asked. Examples: ''Cancel this and refund the payment.'' · ''Please cancel my two orders.''
+    · ''I would like to cancel this order and return the product.'' NOT this: any stated reason, even a short one
+    (changed my mind, can''t afford, doctor, add-on I didn''t want).'
+  submotivos: []
+- nome: Arrependimento da Compra
+  criterio: 'Buyer''s remorse WITH a stated reason that is about the customer, not about the product, the charge
+    or the delivery: changed their mind, second thoughts, spouse or family objected, ordered impulsively, does not
+    need it, already has enough, cannot afford it because of their own situation (lost a job, unexpected expense,
+    needs the money back) WITHOUT judging the price. Examples: ''I change my mind on Bloodpril, please send me a
+    QR code to return it.'' · ''My husband did not authorize this order.'' · ''I can''t afford this.'' Also this:
+    complains that the sales video pressured them to buy or to buy more, or that they cancelled within minutes,
+    without claiming the ad lied. NOT this: did not mean to buy the add-on (Cobrança & Preço) · says it is too expensive,
+    or mentions the currency/conversion rate, even as a pensioner (Cobrança & Preço) · doctor or health (Saúde)
+    · looks like a scam (Confiança & Fraude) · no reason at all (Cancelamento sem motivo declarado).'
+  submotivos:
+  - Mudou de Ideia
+  - Não Precisa Mais / Produto Inadequado
+  - Sem Motivo Declarado
+  - Aperto Financeiro
+- nome: Cobrança & Preço
+  criterio: 'Complaint about what was CHARGED: did not mean to buy the add-on, upsell, upgrade or extra order; ordered
+    twice by mistake; charged more than expected; surprised by the price, the total or the currency (US dollars);
+    undisclosed fee; recurring charge not authorized; upgrade did not credit the original order; found it cheaper
+    elsewhere; too expensive for what it is. Examples: ''I didn''t realize it was an add-to-order type thing.''
+    · ''Didn''t realize that it was in US dollars.'' · ''I placed 2 orders with you by mistake.'' Also this: ANY
+    judgment about the price, the amount, the currency or the conversion rate (''too expensive'', ''the conversion
+    rate makes it too much'', ''didn''t realize it was in US dollars'') is Cobrança & Preço, even if the customer
+    adds that they are a pensioner or on a limited budget. ''they added pills I did not ask for'', ''I was charged
+    more than the price shown''. NOT this: a refund already in progress that came smaller than expected (Devolução
+    em Andamento) · just asking whether a charge was correct, without contesting (Dúvida & Uso).'
+  submotivos:
+  - Recorrência Não Autorizada
+  - Preço Maior Que o Anunciado
+  - Cobrança Duplicada Técnica
+  - Upsell Não Intencional
+  - Cobrança Após Cancelamento
+  - Upgrade Não Abateu o Pedido Original
+  - Taxa Não Informada
+  - Preço Alto
+  - Achou Mais Barato em Outro Lugar
+- nome: Confiança & Fraude
+  criterio: 'Distrust or fraud, stated as such: the customer says it is a scam, that the ad LIED or used a fake
+    celebrity, that they do NOT recognize the purchase or the charge, that the card was used by someone else, or
+    that third parties are calling to sell more. NOT this: threatening to dispute with the bank or call the card
+    ''spam'' while asking to cancel (that is the customer''s leverage, classify by the underlying reason) · complaining
+    that the sales video pushed them to buy more, or that they didn''t finish the video, without claiming it lied
+    (Arrependimento da Compra or Cobrança & Preço) · asking for proof of cancellation.'
+  submotivos:
+  - Comprador Vulnerável
+  - Compra Não Reconhecida
+  - Anúncio Enganoso / Deepfake de Celebridade
+  - Desconfiança Genérica
+  - Ligação de Terceiros Vendendo
+  - Descriptor Estranho no Cartão
+  - Cartão Usado por Familiar
+- nome: Saúde
+  criterio: 'Health: doctor advised against it, preexisting condition, interaction with medication, allergy or intolerance,
+    side effect, serious event. Wins over any other reason when health is mentioned. Example: ''My doctor does not
+    want me to take it.'''
+  submotivos:
+  - Interação com Medicamento
+  - Efeito Colateral
+  - Condição Preexistente
+  - Médico Desaconselhou
+  - Alergia/Intolerância a Ingrediente
+  - Evento Grave
+- nome: Produto Não Funcionou
+  criterio: 'Used the product and saw no result, the opposite effect, or could not use it. Example: ''Doesn''t curb
+    appetite, I haven''t lost any weight.'' NOT this: never used it (then it is remorse, or no reason).'
+  submotivos:
+  - Efeito Contrário
+  - Sem Resultado
+  - Dificuldade de Uso
+  - Uso Curto Demais
+- nome: Devolução em Andamento
+  criterio: 'A return or refund is ALREADY in progress and the contact is about that process: refund status, refund
+    smaller than expected (restocking fee), waiting for RMA, instructions or label, tracking of the return, credit
+    not received yet. Example: ''I sent back 18 bottles on Aug 20 and haven''t heard anything.'' Also this: already
+    cancelled or returned the product through another channel (platform support, phone) and now writes to get the
+    money back or to send the return tracking. NOT this: the first request to cancel or return (classify by the
+    reason of that request).'
+  submotivos:
+  - Status do Estorno
+  - Reembolso Menor Que o Devido
+  - Aguardando Instrução / RMA
+  - Devolvi e o Crédito Não Caiu
+  - Rastreio da Devolução Exigido
+- nome: Entrega & Logística
+  criterio: 'Shipping problem: not delivered, delayed, damaged, violated or empty, wrong address, marked delivered
+    but not received, shipped after cancellation, incomplete delivery, tracking question. NOT this: ''it hasn''t
+    shipped yet, cancel it'' with no delivery problem (Cancelamento sem motivo declarado).'
+  submotivos:
+  - Consta Entregue Sem Receber
+  - Dúvida de Status / Rastreamento
+  - Entrega Incompleta
+  - Não Chegou
+  - Falha de Endereço
+  - Danificado / Violado / Vazio
+  - Atraso
+  - Enviado Após Cancelamento
+- nome: Dúvida & Uso
+  criterio: 'A question with no complaint: dosage, how to use it, how the subscription works, bonuses or digital
+    content, or simply asking whether a charge was correct. NOT this: contesting a charge (Cobrança & Preço).'
+  submotivos:
+  - Bônus / Conteúdo Digital
+  - Dosagem / Modo de Uso
+  - Como Funciona a Assinatura
+  - Personalização / Coaching
+- nome: Compra & Checkout
+  criterio: 'Trouble buying: card declined, checkout failed, order not found or not confirmed, wants help to complete
+    a purchase or to get back to the offer page, promotion not applied.'
+  submotivos:
+  - Pré-venda / Ajuda para Comprar
+  - Confirmação de Pedido / Não Localizado
+  - Cartão Recusado / Falha no Checkout
+  - Promoção Não Aplicada
+- nome: Conta & Comunicações
+  criterio: 'Account or communications: support channel failure, address correction, unsubscribe or too many emails,
+    reply to a marketing email saying ''not interested'' without mentioning an existing order, praise or feedback,
+    receipt copy, change of email or data.'
+  submotivos:
+  - 2ª Via de Recibo / Fatura
+  - Falha no Canal de Atendimento
+  - Descadastro / Excesso de E-mail
+  - Troca de E-mail / Dados
+  - Correção de Endereço
+  - Elogio / Feedback
+- nome: Pedido Errado & Kit
+  criterio: 'Received something different from what was ordered: missing item, extra physical item in the box, wrong
+    quantity or wrong product, received a package without having ordered. NOT this: charged for an add-on they did
+    not intend to buy (Cobrança & Preço).'
+  submotivos:
+  - Item Extra Não Pedido
+  - Produto / Mix Trocado
+  - Quantidade Maior Que a Pedida
+  - Recebeu Sem Ter Pedido
+  - Item Faltando
+- nome: Sem Motivo Identificado
+  criterio: 'Empty, unreadable, greeting only, or no customer message at all (agent-only conversation). NOT this:
+    a clear cancel or refund request (Cancelamento sem motivo declarado).'
+  submotivos:
+  - Motivo Claro Sem Categoria
+  - Contato Vazio / Só Saudação
+  - Ilegível / Sem Contexto
+  - Sem Mensagem do Cliente
+- nome: Ruído / Não É Cliente
+  criterio: Spam, B2B proposal, an ingested marketing email, out of the business scope, or another company's product.
+  submotivos:
+  - Produto de Outra Empresa
+  - Spam / Proposta B2B
+  - E-mail Marketing Ingerido
+  - Fora do Escopo do Negócio

@@ -1,0 +1,11 @@
+versao: v3.2
+data: '2026-10-02'
+autor: Gabriel (régua) + Claude
+taxonomia: v3.12
+base: v3.1
+mudancas:
+- 'Saíram A8 (abertura para manter), B5 (promessa fora da política, volta quando houver playbook) e C3 (motivo real
+  diferente: a trajetória do motivo cobre). Decisão do Gabriel em 02/10, depois da validação da spec 002.'
+pendente:
+- Certificação (emenda em docs/backlog/emenda-certificacao.md).
+- Revisão de submotivos com o Gabriel (FR-028).

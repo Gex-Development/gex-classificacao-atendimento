@@ -1,0 +1,26 @@
+- codigo: B1
+  bloco: B_agente
+  tipo: noul
+  instrucao: >
+    Does THIS agent message (marked as TARGET) make a concrete retention offer?
+  criterios:
+    "true": "Concrete proposal: partial refund, exchange, bonus."
+    "false": "Probing, asking for data, explaining guarantee."
+  exemplos_fronteira:
+    - texto: "would you consider giving the product a bit more time?"
+      esperado: "false"
+      motivo: "sondagem sem proposta concreta"
+  cortes: {alto: 0.85, baixo: 0.65}
+  meta_acuracia: 0.95
+  status: em_certificacao
+  alimenta: [tentou_reter]
+- codigo: B2
+  bloco: B_agente
+  tipo: choice
+  instrucao: What kind of offer does the agent make?
+  criterios:
+    parcial: "Partial refund, customer keeps the product."
+    troca: "Exchange for another product."
+    outro: "Any other offer or none."
+  cortes: {alto: 0.85, baixo: 0.65}
+  meta_acuracia: 0.9

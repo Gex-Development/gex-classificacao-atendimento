@@ -1,0 +1,19 @@
+- codigo: B1
+  bloco: B_agente
+  tipo: noul
+  instrucao: >
+    Does THIS agent message (marked as TARGET) make a concrete retention offer?
+  criterios:
+    "true": "Concrete proposal: partial refund, exchange, bonus, extended deadline."
+    "false": "Probing, asking for data, explaining guarantee."
+  cortes: {alto: 0.85, baixo: 0.65}
+  meta_acuracia: 0.95
+- codigo: B3
+  bloco: B_agente
+  tipo: noul
+  instrucao: Does the agent ask for the order number?
+  criterios:
+    true: "Asks for order id."
+    false: "Does not."
+  cortes: {alto: 0.9, baixo: 0.7}
+  meta_acuracia: 0.95

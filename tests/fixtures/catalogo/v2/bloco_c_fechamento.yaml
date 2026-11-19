@@ -1,0 +1,7 @@
+- codigo: C4
+  bloco: C_fechamento
+  tipo: score
+  instrucao: How irritated is the customer at the end?
+  criterios: ["calm", "annoyed", "angry"]
+  cortes: {alto: 0.8, baixo: 0.6}
+  meta_acuracia: 0.9

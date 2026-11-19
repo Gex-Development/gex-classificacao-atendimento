@@ -1,0 +1,47 @@
+# Ambiente LOCAL de backfill (Gabriel + Davi, 30/09/2026): três cópias locais e o motor no meio, sem latência de rede.
+#   chatwoot_local        Postgres 16  → recorte do Chatwoot de produção (CONTÉM PII: texto, e-mail, telefone)
+#   gex_atendimento_local MySQL 8.0    → banco de destino local (mesmas migrations do RDS)
+#   lake local            parquet + DuckDB (sem container): ~/gex-lake-local
+# Portas fora do padrão para não colidir com instalações locais. Dados só nos volumes nomeados.
+name: gex-backfill-local
+
+services:
+  chatwoot_local:
+    image: postgres:16
+    container_name: chatwoot_local
+    environment:
+      POSTGRES_DB: chatwoot_local
+      POSTGRES_USER: gex
+      POSTGRES_PASSWORD: ${LOCAL_DB_SENHA:-gex_local_2026}
+    ports:
+      - "55432:5432"
+    volumes:
+      - chatwoot_local_dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gex -d chatwoot_local"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  gex_atendimento_local:
+    image: mysql:8.0
+    container_name: gex_atendimento_local
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--max_connections=300"]
+    environment:
+      MYSQL_DATABASE: gex_atendimento
+      MYSQL_USER: gex
+      MYSQL_PASSWORD: ${LOCAL_DB_SENHA:-gex_local_2026}
+      MYSQL_ROOT_PASSWORD: ${LOCAL_DB_ROOT_SENHA:-gex_root_local_2026}
+    ports:
+      - "53306:3306"
+    volumes:
+      - gex_atendimento_local_dados:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ugex -p$${MYSQL_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  chatwoot_local_dados:
+  gex_atendimento_local_dados:

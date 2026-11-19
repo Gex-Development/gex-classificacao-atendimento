@@ -1,0 +1,224 @@
+<title>Certificação do Motor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mesa de conferência: conversa à esquerda, veredito fixo à direita; chips de progresso por pergunta no topo. */
+:root {
+  --bg: #f3f4f1; --card: #ffffff; --fg: #1d2420; --muted: #5f6b64; --line: #d9ddd7;
+  --accent: #1f6f5c; --accent-soft: #e2efe9; --alvo: #fff6d6; --alvo-borda: #d9a400;
+  --ok: #1e7a3c; --ok-soft: #e3f3e7; --bad: #b3261e; --bad-soft: #fbe7e5; --nsei: #8a6d00;
+  --cli: #eef3f8; --age: #f6f3ee;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141917; --card: #1c2220; --fg: #e5ebe7; --muted: #9aa7a0; --line: #2f3833;
+  --accent: #5cc3a5; --accent-soft: #1f3a32; --alvo: #3a3214; --alvo-borda: #d9a400;
+  --ok: #6fd18e; --ok-soft: #1d3626; --bad: #f08a80; --bad-soft: #3d2120; --nsei: #e0c25c;
+  --cli: #1e2a33; --age: #2a2620; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141917; --card: #1c2220; --fg: #e5ebe7; --muted: #9aa7a0; --line: #2f3833;
+  --accent: #5cc3a5; --accent-soft: #1f3a32; --alvo: #3a3214; --alvo-borda: #d9a400;
+  --ok: #6fd18e; --ok-soft: #1d3626; --bad: #f08a80; --bad-soft: #3d2120; --nsei: #e0c25c;
+  --cli: #1e2a33; --age: #2a2620; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--f-body); margin: 0 }
+.wrap { padding-inline: 16px; padding-block: 16px 40px; max-width: 1280px; margin: 0 auto; display: grid; gap: 14px }
+header { display: grid; gap: 10px }
+h1 { font: 600 1.5rem/1.2 var(--f-display); margin: 0; letter-spacing: .01em }
+.sub { color: var(--muted); font-size: .9rem; margin: 0; max-width: 70ch }
+.chips { display: flex; flex-wrap: wrap; gap: 8px }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 999px; padding: 5px 12px;
+  font: 500 .85rem var(--f-body); cursor: pointer; display: inline-flex; gap: 8px; align-items: center }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--card) }
+.chip .n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; opacity: .85 }
+.status { font-size: .85rem; color: var(--muted) }
+.status.erro { color: var(--bad) }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr) } .painel { position: static } }
+.conversa { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px;
+  max-height: calc(100vh - 210px); overflow-y: auto; min-width: 0 }
+.meta { font: .8rem var(--f-mono); color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px }
+.msg { border-radius: 8px; padding: 8px 12px; display: grid; gap: 4px; min-width: 0 }
+.msg.cliente { background: var(--cli); margin-right: 10% }
+.msg.agente { background: var(--age); margin-left: 10% }
+.msg.alvo { background: var(--alvo); outline: 2px solid var(--alvo-borda) }
+.msg .quem { font: 500 .75rem var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em }
+.msg .txt { white-space: pre-wrap; overflow-wrap: anywhere }
+.resumo { font-size: .85rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px }
+.painel { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; padding: 16px; display: grid; gap: 12px }
+.painel .q { font: 600 1.02rem/1.35 var(--f-body); margin: 0 }
+.motor { display: grid; gap: 4px }
+.motor .rot { font: .75rem var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em }
+.motor .resp { font: 600 1.25rem var(--f-display); color: var(--accent); background: var(--accent-soft); border-radius: 6px;
+  padding: 6px 10px; justify-self: start }
+.acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+button { font: 600 .95rem var(--f-body); border-radius: 8px; padding: 10px; cursor: pointer; border: 1px solid var(--line);
+  background: var(--card); color: var(--fg) }
+button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.b-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok) }
+.b-bad { background: var(--bad-soft); color: var(--bad); border-color: var(--bad) }
+.b-ns { grid-column: 1 / -1; color: var(--nsei) }
+.opcoes { display: flex; flex-wrap: wrap; gap: 6px }
+.opcoes button { font-weight: 500; padding: 6px 10px; font-size: .85rem }
+.opcoes button[aria-pressed="true"] { background: var(--accent); color: var(--card); border-color: var(--accent) }
+textarea { width: 100%; min-height: 54px; font: .9rem var(--f-body); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px; background: var(--bg); color: var(--fg); resize: vertical }
+.feito { font-size: .85rem; border-radius: 6px; padding: 6px 10px }
+.feito.certo { background: var(--ok-soft); color: var(--ok) }
+.feito.errado { background: var(--bad-soft); color: var(--bad) }
+.feito.nao_sei { color: var(--nsei); border: 1px dashed var(--nsei) }
+.nav { display: flex; justify-content: space-between; gap: 8px }
+.nav button { flex: 1; font-weight: 500 }
+.dica { font: .75rem var(--f-mono); color: var(--muted) }
+kbd { font: .75rem var(--f-mono); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Certificação do Motor</h1>
+    <p class="sub">A resposta do motor já aparece marcada. Confira a mensagem destacada (ou o caso inteiro, no "por que perdeu") e diga se está certa. Se estiver errada, escolha a resposta certa. Cada clique salva na hora.</p>
+    <div class="chips" id="chips"></div>
+    <div class="status" id="status">Carregando…</div>
+  </header>
+  <main>
+    <section class="conversa" id="conversa" aria-label="Conversa"></section>
+    <aside class="painel" id="painel" aria-label="Veredito"></aside>
+  </main>
+</div>
+
+<script type="application/json" id="dados">__DADOS__</script>
+<script>
+const DADOS = JSON.parse(document.getElementById("dados").textContent);
+const ITENS = DADOS.itens;
+const COL = "certificacao";
+const NOMES = { A2: "Pediu reembolso", B1: "Fez oferta", B2: "Tipo da oferta", A3: "Aceitou", A5: "Ameaçou disputa",
+  A13: "Acusou golpe", C5: "Por que perdeu", C1: "Motivo", C2: "Submotivo" };
+const ordemPerg = [...new Set(ITENS.map(i => i.pergunta))];
+let feitos = {};            // id → doc salvo
+let filtro = ordemPerg[0];
+let idx = 0;                 // posição dentro do filtro
+let db = null;
+let escolha = null;          // resposta certa escolhida quando "errado"
+
+const $ = id => document.getElementById(id);
+const lista = () => ITENS.filter(i => i.pergunta === filtro);
+const rotulo = (it, v) => (it.opcoes.find(o => o[0] === v) || [v, v])[1];
+function el(tag, attrs = {}, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const f of filhos) if (f != null) e.append(f);
+  return e;
+}
+
+function chips() {
+  const box = $("chips"); box.replaceChildren();
+  for (const p of ordemPerg) {
+    const tot = ITENS.filter(i => i.pergunta === p).length;
+    const ok = ITENS.filter(i => i.pergunta === p && feitos[i.id]).length;
+    box.append(el("button", { class: "chip", "aria-pressed": String(p === filtro), onclick: () => { filtro = p; idx = proximoPendente(0); render(); } },
+      NOMES[p] || p, el("span", { class: "n" }, `${ok}/${tot}`)));
+  }
+  const total = ITENS.length, ok = ITENS.filter(i => feitos[i.id]).length;
+  box.append(el("span", { class: "status" }, `Total ${ok}/${total}`));
+}
+
+function proximoPendente(de) {
+  const l = lista();
+  for (let k = 0; k < l.length; k++) { const j = (de + k) % l.length; if (!feitos[l[j].id]) return j; }
+  return Math.min(de, l.length - 1);
+}
+
+function conversa(it) {
+  const box = $("conversa"); box.replaceChildren();
+  box.append(el("div", { class: "meta" }, el("span", {}, `caso ${it.id_caso}`), it.caixa ? el("span", {}, it.caixa) : null,
+    el("span", {}, `${idx + 1} de ${lista().length}`)));
+  if (it.resumo) {
+    const r = it.resumo;
+    box.append(el("div", { class: "resumo" }, `Resultado: ${r.resultado || "—"} · Motivo: ${r.motivo || "—"} · Ofertas: ${(r.ofertas || []).join(" → ") || "nenhuma"}`));
+  }
+  let alvo = null;
+  for (const m of it.mensagens || []) {
+    const d = el("div", { class: `msg ${m.autor}${m.alvo ? " alvo" : ""}` },
+      el("span", { class: "quem" }, `${m.autor === "cliente" ? "Cliente" : "Agente"} · ${m.dt}${m.alvo ? " · mensagem avaliada" : ""}`),
+      el("span", { class: "txt" }, m.texto || "(sem texto)"));
+    if (m.alvo) alvo = d;
+    box.append(d);
+  }
+  if (alvo) requestAnimationFrame(() => alvo.scrollIntoView({ block: "center" })); else box.scrollTop = 0;
+}
+
+function painel(it) {
+  const p = $("painel"); p.replaceChildren();
+  escolha = null;
+  const salvo = feitos[it.id];
+  p.append(el("p", { class: "q" }, it.texto_pergunta),
+    el("div", { class: "motor" }, el("span", { class: "rot" }, "O motor respondeu"), el("span", { class: "resp" }, rotulo(it, it.resposta))));
+  if (salvo) {
+    const txt = salvo.veredito === "certo" ? "Você marcou: certo" : salvo.veredito === "errado" ? `Você marcou: errado → ${rotulo(it, salvo.resposta_certa)}` : "Você marcou: não dá para saber";
+    p.append(el("div", { class: `feito ${salvo.veredito}` }, txt));
+  }
+  const opc = el("div", { class: "opcoes", hidden: "" });
+  for (const [v, nome] of it.opcoes) {
+    if (v === it.resposta) continue;
+    opc.append(el("button", { "aria-pressed": "false", onclick: e => {
+      escolha = v; for (const b of opc.children) b.setAttribute("aria-pressed", String(b === e.currentTarget)); salvar(it, "errado");
+    } }, nome));
+  }
+  const nota = el("textarea", { id: "nota", placeholder: "Comentário (opcional)" });
+  if (salvo && salvo.nota) nota.value = salvo.nota;
+  p.append(el("div", { class: "acoes" },
+      el("button", { class: "b-ok", onclick: () => salvar(it, "certo") }, "Certo"),
+      el("button", { class: "b-bad", onclick: () => errado(it, opc) }, "Errado"),
+      el("button", { class: "b-ns", onclick: () => salvar(it, "nao_sei") }, "Não dá para saber")),
+    opc, nota,
+    el("div", { class: "nav" }, el("button", { onclick: () => mover(-1) }, "← Anterior"), el("button", { onclick: () => mover(1) }, "Próximo →")),
+    el("div", { class: "dica" }, "Atalhos: ", el("kbd", {}, "C"), " certo · ", el("kbd", {}, "E"), " errado · ", el("kbd", {}, "N"), " não sei · ", el("kbd", {}, "←"), el("kbd", {}, "→")));
+}
+
+function errado(it, opc) {
+  if (it.opcoes.length === 2) { escolha = it.opcoes.find(o => o[0] !== it.resposta)[0]; salvar(it, "errado"); return; }
+  opc.hidden = false; opc.firstChild && opc.firstChild.focus();
+}
+
+async function salvar(it, veredito) {
+  const doc = { pergunta: it.pergunta, tipo: it.tipo, id_caso: it.id_caso, id_mensagem: it.id_mensagem || null,
+    resposta_motor: it.resposta, veredito, resposta_certa: veredito === "certo" ? it.resposta : veredito === "errado" ? escolha : null,
+    nota: ($("nota") && $("nota").value) || "", em: new Date().toISOString(), leva: DADOS.versao };
+  feitos[it.id] = doc;
+  idx = proximoPendente(idx + 1);
+  render();
+  if (!db) { $("status").textContent = "Não salvou: abra a página logado no claude.ai para gravar os rótulos."; $("status").className = "status erro"; return; }
+  try { await db.collection(COL).doc(it.id).set(doc); $("status").textContent = "Salvo"; $("status").className = "status"; }
+  catch (e) { $("status").textContent = "Não salvou (" + (e && (e.code || e.message) || "erro") + "). Tente de novo."; $("status").className = "status erro"; }
+}
+
+function mover(d) { const n = lista().length; idx = (idx + d + n) % n; render(); }
+
+function render() { const it = lista()[idx]; chips(); if (it) { conversa(it); painel(it); } }
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA") return;
+  const it = lista()[idx]; if (!it) return;
+  const k = e.key.toLowerCase();
+  if (k === "c") salvar(it, "certo");
+  else if (k === "e") errado(it, document.querySelector(".opcoes"));
+  else if (k === "n") salvar(it, "nao_sei");
+  else if (e.key === "ArrowRight") mover(1);
+  else if (e.key === "ArrowLeft") mover(-1);
+});
+
+render();
+(async () => {
+  try { db = await (window.claude && window.claude.use ? window.claude.use("db") : null); } catch (e) { db = null; }
+  if (!db) { $("status").textContent = "Sem banco: abra logado no claude.ai para salvar os rótulos."; $("status").className = "status erro"; return; }
+  $("status").textContent = "Pronto. Cada clique salva na hora.";
+  db.collection(COL).limit(1000).onSnapshot(snap => {
+    const novo = {}; for (const d of snap.docs) if (d.exists) novo[d.id] = d.data();
+    feitos = novo; idx = Math.min(idx, lista().length - 1); render();
+  }, () => { $("status").textContent = "Não consegui ler o que já foi salvo."; $("status").className = "status erro"; });
+})();
+</script>

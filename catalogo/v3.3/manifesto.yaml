@@ -1,0 +1,11 @@
+versao: v3.3
+data: '2026-10-02'
+autor: Gabriel (régua) + Claude
+taxonomia: v3.12
+base: v3.2
+mudancas:
+- 'C5 (por que perdeu): só quando o dinheiro voltou; já tinha disputa, demorou a responder e não ofertou saem por
+  regra (motor/regras/por_que_perdeu.py). Decisão do Gabriel em 02/10.'
+pendente:
+- Certificação (emenda em docs/backlog/emenda-certificacao.md).
+- Revisão de submotivos com o Gabriel (FR-028).

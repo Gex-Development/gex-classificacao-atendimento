@@ -1,0 +1,137 @@
+# cat_autor_estorno — régua do autor do estorno na BuyGoods (T029)
+#
+# Fonte das notas: motor/fontes/sql/autor_estorno.sql (bronze tb_bronze_buygoods_orders_raw.notes).
+# Aplicação: motor/identificacao/autor.py. Medição e racional:
+#   docs/achados-dados/2026-09-29-autor-estorno-buygoods.md
+#
+# Como ler:
+#   - As regras são avaliadas NA ORDEM; a primeira que bater decide.
+#   - `padrao` é regex Python, avaliada com re.IGNORECASE (re.search) sobre o `campo`:
+#       texto       = ds_texto da nota
+#       autor       = ds_author da nota
+#       executor    = nm_executor (nome extraído de "canceled by X (" / "refunded by X (")
+#   - `igual` compara o campo inteiro (trim, case-insensitive) com qualquer item da lista.
+#   - `cd_autor` é um dos 5 valores (ou `ignorar`, que descarta a nota/pedido de teste).
+#   - `subcategoria` é detalhe para abrir o `buygoods` depois (decisão do Gabriel, 29/09: começar com 5).
+#   - `ds_autor`: o que gravar em ds_autor. `executor` = nm_executor; `autor` = ds_author;
+#     `email_agente` = e-mail do agente Gex vindo de dim_agente.
+#
+# Qual nota vale: para o pedido inteiro, a 1ª nota de ação (menor nr_ordem_nota) = quem iniciou.
+# Para cada evento da Ficha (T059), a nota de ação do mesmo pedido com data mais próxima.
+#
+# CartPanda e ClickBank não têm autor na fonte: `sem_informacao` (fora desta régua).
+
+versao: 1
+data: 2026-09-29
+gateway: buygoods
+
+valores: [gex, logicall, buygoods, self_service, disputa]
+
+regras:
+  - id: save_the_sale
+    campo: texto
+    padrao: 'save the sale'
+    cd_autor: buygoods
+    subcategoria: buygoods_save_the_sale
+    ds_autor: autor
+
+  - id: disputa
+    campo: texto
+    # (ET)=Ethoca? (VE)=Verifi? RDR, CBNA, CB911A: significado a confirmar (achado §4.4).
+    # (PP) NÃO entra: provável PayPal, a confirmar.
+    padrao: 'chargeback|merchantdispute|\bRDR\b|\(VE\)|\(ET\)|\bCBNA\b|\(CBN\)|CB911'
+    cd_autor: disputa
+    subcategoria: disputa
+    ds_autor: autor
+
+  - id: teste
+    campo: texto
+    padrao: 'testorder'
+    cd_autor: ignorar
+    subcategoria: teste
+
+  - id: self_service
+    campo: texto
+    padrao: 'self-service lookup'
+    cd_autor: self_service
+    subcategoria: self_service
+    ds_autor: autor
+
+  - id: victoria_katie
+    campo: texto
+    padrao: 'customer victoria|customer katie|agent victoria'
+    cd_autor: buygoods
+    subcategoria: buygoods_victoria_katie
+    ds_autor: executor
+    # a confirmar com a BuyGoods o que são (achado §4.1)
+
+  - id: product_returned
+    campo: texto
+    padrao: 'product returned'
+    cd_autor: buygoods
+    subcategoria: devolucao_produto
+    fl_devolucao: true   # sinal de devolução física (US5)
+    ds_autor: executor
+
+  - id: agent_lookup
+    campo: texto
+    padrao: 'agent lookup'
+    cd_autor: buygoods
+    subcategoria: buygoods_agent_lookup
+    ds_autor: executor
+
+  - id: blacklisting
+    campo: texto
+    padrao: 'blacklisting'
+    cd_autor: buygoods
+    subcategoria: sistema
+    ds_autor: autor
+
+  - id: logicall
+    campo: autor
+    igual: ['Logicall', 'Martin']   # "Martin" = conta compartilhada da Logicall (Gabriel, 29/09)
+    cd_autor: logicall
+    subcategoria: logicall
+    ds_autor: autor
+
+  - id: logicall_executor
+    campo: executor
+    igual: ['Logicall', 'Martin']
+    cd_autor: logicall
+    subcategoria: logicall
+    ds_autor: executor
+
+  - id: de_para_manual
+    campo: executor
+    # ex-agentes e erros de digitação fora do Chatwoot atual (achado §4.6)
+    de_para:
+      - nome: 'Willlian Santos'     # typo de "Willian Santos - RET"
+        cd_autor: gex
+      - nome: 'Gabriela Penha'
+        cd_autor: gex
+        a_confirmar: true
+      - nome: 'Luana Alves'
+        cd_autor: gex
+        a_confirmar: true
+      - nome: 'Arthur Cardoso'
+        cd_autor: gex
+        a_confirmar: true
+    subcategoria: gex_de_para
+    ds_autor: executor
+
+  - id: agente_chatwoot
+    campo: executor
+    # Resolvido em runtime: nm_executor == dim_agente.nm_agente (nome do Chatwoot sem o sufixo
+    # de time RET·SAC·SMS·BKO·48H·LD), comparação trim + case-insensitive.
+    tipo: nome_agente_chatwoot
+    cd_autor: gex
+    subcategoria: gex
+    ds_autor: email_agente
+
+  - id: resto
+    # tudo o mais: agente BuyGoods/HelpGrid por nome, "canceled by " vazio, "System System",
+    # "refunded by System" sem código de disputa, nota sem autor.
+    tipo: padrao_final
+    cd_autor: buygoods
+    subcategoria: buygoods_agente_ou_sistema
+    ds_autor: autor

@@ -1,0 +1,13 @@
+versao: v3.1
+data: '2026-10-01'
+autor: Gabriel (régua) + Claude
+taxonomia: v3.12
+base: v3
+mudancas:
+- 'Saíram A1 (intenção da mensagem), B6 (respondeu o perguntado), B7 (tom do agente) e C4 (era salvável): subjetivas
+  demais ou sem uso em indicador (spec 002, FR-014).'
+- 'A7 reescrita: só ''não fez ou não autorizou a compra''; golpe/fraude sem negar a compra fica com a A13 (FR-015).
+  Testada no Jev antes de publicar (FR-016).'
+pendente:
+- Certificação (emenda em docs/backlog/emenda-certificacao.md).
+- Revisão de submotivos com o Gabriel (FR-028).

@@ -1,0 +1,14 @@
+versao: v3
+data: '2026-09-30'
+autor: Gabriel (régua) + Claude
+taxonomia: v3.12
+mudancas:
+- 'C1/C2: taxonomia v3 (15 motivos, submotivos com critério), testada no Jev em 723 casos e em 39 rótulos do Gabriel.'
+- 'C1/C2 leem o order_summary: Ficha do Pedido (itens, estornos com imposto, desfecho) + histórico de compras do
+  cliente com fonte de tráfego.'
+- 'A12: motivos declarados por mensagem com os nomes da v3.'
+- 'A13 nova: o cliente acusou de golpe/fraude (tom separado do motivo; regra ''a causa vence o rótulo'').'
+- '''Cancelamento sem motivo declarado'' virou ''Motivo não declarado'' (provisório; a trajetória registra a troca).'
+- '''Compra não reconhecida'' virou motivo próprio (fora de Confiança & Fraude).'
+pendente:
+- Certificação (proposta de emenda em docs/backlog/emenda-certificacao.md, em avaliação).

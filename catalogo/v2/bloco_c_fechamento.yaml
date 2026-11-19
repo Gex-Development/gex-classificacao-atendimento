@@ -1,0 +1,424 @@
+# Bloco C — fechamento do caso (checklist do playbook C6–C12 fora do MVP)
+- codigo: C1
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). What is the MAIN contact reason of the
+    case? When the customer gives several reasons, pick the one that best explains why they want what they ask for.
+  criterios:
+    Cancelamento sem motivo declarado: 'The customer asks to cancel, return or get a refund and gives NO reason
+      anywhere in the conversation, even after being asked. Examples: ''Cancel this and refund the payment.'' ·
+      ''Please cancel my two orders.'' · ''I would like to cancel this order and return the product.'' NOT this:
+      any stated reason, even a short one (changed my mind, can''t afford, doctor, add-on I didn''t want).'
+    Arrependimento da Compra: 'Buyer''s remorse WITH a stated reason that is about the customer, not about the product,
+      the charge or the delivery: changed their mind, second thoughts, spouse or family objected, ordered impulsively,
+      does not need it, already has enough, cannot afford it because of their own situation (lost a job, unexpected
+      expense, needs the money back) WITHOUT judging the price. Examples: ''I change my mind on Bloodpril, please
+      send me a QR code to return it.'' · ''My husband did not authorize this order.'' · ''I can''t afford this.''
+      Also this: complains that the sales video pressured them to buy or to buy more, or that they cancelled within
+      minutes, without claiming the ad lied. NOT this: did not mean to buy the add-on (Cobrança & Preço) · says
+      it is too expensive, or mentions the currency/conversion rate, even as a pensioner (Cobrança & Preço) · doctor
+      or health (Saúde) · looks like a scam (Confiança & Fraude) · no reason at all (Cancelamento sem motivo declarado).'
+    Cobrança & Preço: 'Complaint about what was CHARGED: did not mean to buy the add-on, upsell, upgrade or extra
+      order; ordered twice by mistake; charged more than expected; surprised by the price, the total or the currency
+      (US dollars); undisclosed fee; recurring charge not authorized; upgrade did not credit the original order;
+      found it cheaper elsewhere; too expensive for what it is. Examples: ''I didn''t realize it was an add-to-order
+      type thing.'' · ''Didn''t realize that it was in US dollars.'' · ''I placed 2 orders with you by mistake.''
+      Also this: ANY judgment about the price, the amount, the currency or the conversion rate (''too expensive'',
+      ''the conversion rate makes it too much'', ''didn''t realize it was in US dollars'') is Cobrança & Preço,
+      even if the customer adds that they are a pensioner or on a limited budget. ''they added pills I did not ask
+      for'', ''I was charged more than the price shown''. NOT this: a refund already in progress that came smaller
+      than expected (Devolução em Andamento) · just asking whether a charge was correct, without contesting (Dúvida
+      & Uso).'
+    Confiança & Fraude: 'Distrust or fraud, stated as such: the customer says it is a scam, that the ad LIED or
+      used a fake celebrity, that they do NOT recognize the purchase or the charge, that the card was used by someone
+      else, or that third parties are calling to sell more. NOT this: threatening to dispute with the bank or call
+      the card ''spam'' while asking to cancel (that is the customer''s leverage, classify by the underlying reason)
+      · complaining that the sales video pushed them to buy more, or that they didn''t finish the video, without
+      claiming it lied (Arrependimento da Compra or Cobrança & Preço) · asking for proof of cancellation.'
+    Saúde: 'Health: doctor advised against it, preexisting condition, interaction with medication, allergy or intolerance,
+      side effect, serious event. Wins over any other reason when health is mentioned. Example: ''My doctor does
+      not want me to take it.'''
+    Produto Não Funcionou: 'Used the product and saw no result, the opposite effect, or could not use it. Example:
+      ''Doesn''t curb appetite, I haven''t lost any weight.'' NOT this: never used it (then it is remorse, or no
+      reason).'
+    Devolução em Andamento: 'A return or refund is ALREADY in progress and the contact is about that process: refund
+      status, refund smaller than expected (restocking fee), waiting for RMA, instructions or label, tracking of
+      the return, credit not received yet. Example: ''I sent back 18 bottles on Aug 20 and haven''t heard anything.''
+      Also this: already cancelled or returned the product through another channel (platform support, phone) and
+      now writes to get the money back or to send the return tracking. NOT this: the first request to cancel or
+      return (classify by the reason of that request).'
+    Entrega & Logística: 'Shipping problem: not delivered, delayed, damaged, violated or empty, wrong address, marked
+      delivered but not received, shipped after cancellation, incomplete delivery, tracking question. NOT this:
+      ''it hasn''t shipped yet, cancel it'' with no delivery problem (Cancelamento sem motivo declarado).'
+    Dúvida & Uso: 'A question with no complaint: dosage, how to use it, how the subscription works, bonuses or digital
+      content, or simply asking whether a charge was correct. NOT this: contesting a charge (Cobrança & Preço).'
+    Compra & Checkout: 'Trouble buying: card declined, checkout failed, order not found or not confirmed, wants
+      help to complete a purchase or to get back to the offer page, promotion not applied.'
+    Conta & Comunicações: 'Account or communications: support channel failure, address correction, unsubscribe or
+      too many emails, reply to a marketing email saying ''not interested'' without mentioning an existing order,
+      praise or feedback, receipt copy, change of email or data.'
+    Pedido Errado & Kit: 'Received something different from what was ordered: missing item, extra physical item
+      in the box, wrong quantity or wrong product, received a package without having ordered. NOT this: charged
+      for an add-on they did not intend to buy (Cobrança & Preço).'
+    Sem Motivo Identificado: 'Empty, unreadable, greeting only, or no customer message at all (agent-only conversation).
+      NOT this: a clear cancel or refund request (Cancelamento sem motivo declarado).'
+    Ruído / Não É Cliente: Spam, B2B proposal, an ingested marketing email, out of the business scope, or another
+      company's product.
+    outro: A clear reason that fits none of the categories above.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.85
+  status: em_certificacao
+  alimenta:
+  - motivo_principal
+- codigo: C2_cancelamento_sem_motivo_declarado
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Cancelamento sem
+    motivo declarado'. Which sub-reason fits best?
+  criterios:
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_arrependimento_da_compra
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Arrependimento da
+    Compra'. Which sub-reason fits best?
+  criterios:
+    Mudou de Ideia: Mudou de Ideia
+    Não Precisa Mais / Produto Inadequado: Não Precisa Mais / Produto Inadequado
+    Sem Motivo Declarado: Sem Motivo Declarado
+    Aperto Financeiro: Aperto Financeiro
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_cobranca_preco
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Cobrança & Preço'.
+    Which sub-reason fits best?
+  criterios:
+    Recorrência Não Autorizada: Recorrência Não Autorizada
+    Preço Maior Que o Anunciado: Preço Maior Que o Anunciado
+    Cobrança Duplicada Técnica: Cobrança Duplicada Técnica
+    Upsell Não Intencional: Upsell Não Intencional
+    Cobrança Após Cancelamento: Cobrança Após Cancelamento
+    Upgrade Não Abateu o Pedido Original: Upgrade Não Abateu o Pedido Original
+    Taxa Não Informada: Taxa Não Informada
+    Preço Alto: Preço Alto
+    Achou Mais Barato em Outro Lugar: Achou Mais Barato em Outro Lugar
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_confianca_fraude
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Confiança & Fraude'.
+    Which sub-reason fits best?
+  criterios:
+    Comprador Vulnerável: Comprador Vulnerável
+    Compra Não Reconhecida: Compra Não Reconhecida
+    Anúncio Enganoso / Deepfake de Celebridade: Anúncio Enganoso / Deepfake de Celebridade
+    Desconfiança Genérica: Desconfiança Genérica
+    Ligação de Terceiros Vendendo: Ligação de Terceiros Vendendo
+    Descriptor Estranho no Cartão: Descriptor Estranho no Cartão
+    Cartão Usado por Familiar: Cartão Usado por Familiar
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_saude
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Saúde'. Which sub-reason
+    fits best?
+  criterios:
+    Interação com Medicamento: Interação com Medicamento
+    Efeito Colateral: Efeito Colateral
+    Condição Preexistente: Condição Preexistente
+    Médico Desaconselhou: Médico Desaconselhou
+    Alergia/Intolerância a Ingrediente: Alergia/Intolerância a Ingrediente
+    Evento Grave: Evento Grave
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_produto_nao_funcionou
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Produto Não Funcionou'.
+    Which sub-reason fits best?
+  criterios:
+    Efeito Contrário: Efeito Contrário
+    Sem Resultado: Sem Resultado
+    Dificuldade de Uso: Dificuldade de Uso
+    Uso Curto Demais: Uso Curto Demais
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_devolucao_em_andamento
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Devolução em Andamento'.
+    Which sub-reason fits best?
+  criterios:
+    Status do Estorno: Status do Estorno
+    Reembolso Menor Que o Devido: Reembolso Menor Que o Devido
+    Aguardando Instrução / RMA: Aguardando Instrução / RMA
+    Devolvi e o Crédito Não Caiu: Devolvi e o Crédito Não Caiu
+    Rastreio da Devolução Exigido: Rastreio da Devolução Exigido
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_entrega_logistica
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Entrega & Logística'.
+    Which sub-reason fits best?
+  criterios:
+    Consta Entregue Sem Receber: Consta Entregue Sem Receber
+    Dúvida de Status / Rastreamento: Dúvida de Status / Rastreamento
+    Entrega Incompleta: Entrega Incompleta
+    Não Chegou: Não Chegou
+    Falha de Endereço: Falha de Endereço
+    Danificado / Violado / Vazio: Danificado / Violado / Vazio
+    Atraso: Atraso
+    Enviado Após Cancelamento: Enviado Após Cancelamento
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_duvida_uso
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Dúvida & Uso'. Which
+    sub-reason fits best?
+  criterios:
+    Bônus / Conteúdo Digital: Bônus / Conteúdo Digital
+    Dosagem / Modo de Uso: Dosagem / Modo de Uso
+    Como Funciona a Assinatura: Como Funciona a Assinatura
+    Personalização / Coaching: Personalização / Coaching
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_compra_checkout
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Compra & Checkout'.
+    Which sub-reason fits best?
+  criterios:
+    Pré-venda / Ajuda para Comprar: Pré-venda / Ajuda para Comprar
+    Confirmação de Pedido / Não Localizado: Confirmação de Pedido / Não Localizado
+    Cartão Recusado / Falha no Checkout: Cartão Recusado / Falha no Checkout
+    Promoção Não Aplicada: Promoção Não Aplicada
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_conta_comunicacoes
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Conta & Comunicações'.
+    Which sub-reason fits best?
+  criterios:
+    2ª Via de Recibo / Fatura: 2ª Via de Recibo / Fatura
+    Falha no Canal de Atendimento: Falha no Canal de Atendimento
+    Descadastro / Excesso de E-mail: Descadastro / Excesso de E-mail
+    Troca de E-mail / Dados: Troca de E-mail / Dados
+    Correção de Endereço: Correção de Endereço
+    Elogio / Feedback: Elogio / Feedback
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_pedido_errado_kit
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Pedido Errado &
+    Kit'. Which sub-reason fits best?
+  criterios:
+    Item Extra Não Pedido: Item Extra Não Pedido
+    Produto / Mix Trocado: Produto / Mix Trocado
+    Quantidade Maior Que a Pedida: Quantidade Maior Que a Pedida
+    Recebeu Sem Ter Pedido: Recebeu Sem Ter Pedido
+    Item Faltando: Item Faltando
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_sem_motivo_identificado
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Sem Motivo Identificado'.
+    Which sub-reason fits best?
+  criterios:
+    Motivo Claro Sem Categoria: Motivo Claro Sem Categoria
+    Contato Vazio / Só Saudação: Contato Vazio / Só Saudação
+    Ilegível / Sem Contexto: Ilegível / Sem Contexto
+    Sem Mensagem do Cliente: Sem Mensagem do Cliente
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C2_ruido_nao_e_cliente
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). The main reason is 'Ruído / Não É Cliente'.
+    Which sub-reason fits best?
+  criterios:
+    Produto de Outra Empresa: Produto de Outra Empresa
+    Spam / Proposta B2B: Spam / Proposta B2B
+    E-mail Marketing Ingerido: E-mail Marketing Ingerido
+    Fora do Escopo do Negócio: Fora do Escopo do Negócio
+    Não declarou: The customer declares no specific sub-reason.
+    outro: A clear sub-reason that fits none of the options.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - submotivo
+- codigo: C3
+  bloco: C_fechamento
+  tipo: noul
+  instrucao: Read the WHOLE case (all conversations and the case timeline). Is the real reason different from the
+    one the customer first declared (e.g. says 'did not work' but the issue is money)?
+  criterios:
+    'true': Real reason differs from the declared one.
+    'false': Declared reason is the real one.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - motivo_real_diferente
+- codigo: C4
+  bloco: C_fechamento
+  tipo: noul
+  instrucao: 'Read the WHOLE case (all conversations and the case timeline). Was this case saveable? Not saveable:
+    dispute already open, product never arrived, refund already done before contact.'
+  criterios:
+    'true': There was room to retain.
+    'false': Nothing could be retained.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - era_salvavel
+- codigo: C5
+  bloco: C_fechamento
+  tipo: choice
+  instrucao: Read the WHOLE case (all conversations and the case timeline). If the case was lost (money went back),
+    why?
+  criterios:
+    nao_ofertou: No offer was made.
+    ofertou_tarde: Offer came late.
+    oferta_fraca: Offer was too weak.
+    demorou_responder: Our reply took too long.
+    problema_real: Real problem not solved.
+    irredutivel: Customer would not accept anything.
+    ja_tinha_disputa: Dispute already open.
+    nao_se_aplica: Case was not lost.
+    outro: Other.
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - por_que_perdeu
+- codigo: C13
+  bloco: C_fechamento
+  tipo: score
+  instrucao: Read the WHOLE case (all conversations and the case timeline). How satisfied does the customer seem
+    at the end?
+  criterios:
+  - very unhappy
+  - unhappy
+  - neutral
+  - satisfied
+  - very satisfied
+  cortes:
+    alto: 0.85
+    baixo: 0.65
+  meta_acuracia: 0.9
+  status: em_certificacao
+  alimenta:
+  - como_termina

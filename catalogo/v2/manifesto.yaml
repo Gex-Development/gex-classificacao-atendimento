@@ -1,0 +1,10 @@
+versao: v2
+data: 2026-09-29
+autor: Gabriel (régua) + Claude
+mudancas:
+  - "B1: restocking informado ANTES de o reembolso sair conta como oferta; depois de processado é informação (prova SC-012)."
+  - "B1: reenvio no lugar do reembolso pedido conta como oferta; reenvio sem pedido de reembolso não conta."
+  - "B2: 'manter + dinheiro' fundido em 'parcial'; novo tipo 'reenvio'; troca e bônus redefinidos."
+  - "B1 corte de decisão calibrado em 0,70 na prova (94% de acerto por mensagem)."
+pendente:
+  - "Rechecagem humana de motivo e submotivo com a taxonomia atual (os 30 rótulos antigos são referência provisória)."

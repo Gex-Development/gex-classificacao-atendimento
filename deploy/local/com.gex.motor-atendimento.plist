@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.gex.motor-atendimento</string>
+  <key>WorkingDirectory</key><string>/Users/gabrielbngomes/Documents/gex-classificacao-atendimento</string>
+  <key>ProgramArguments</key>
+  <array><string>/opt/homebrew/bin/uv</string><string>run</string><string>python</string><string>-m</string><string>motor</string><string>ciclo</string></array>
+  <key>StartCalendarInterval</key><dict><key>Minute</key><integer>5</integer></dict>
+  <key>StandardOutPath</key><string>/Users/gabrielbngomes/Library/Logs/gex-motor/ciclo.log</string>
+  <key>StandardErrorPath</key><string>/Users/gabrielbngomes/Library/Logs/gex-motor/ciclo.err</string>
+</dict>
+</plist>

@@ -1,0 +1,490 @@
+<title>Rotulador de Motivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: conversa à esquerda (lida de cima pra baixo, alvo destacado), painel de rótulo fixo à direita; empilha no celular */
+:root {
+  --bg: #f5f6f4; --panel: #ffffff; --ink: #1d2320; --muted: #5f6b66; --line: #dde2de;
+  --accent: #1f6f5c; --accent-soft: #e2f0eb; --cliente: #eef1f6; --agente: #f7f3ea; --alvo: #fff4c7; --warn: #8a5a00; --alvo-line: #d9a400;
+  --sim: #1f6f5c; --nao: #8a3b2e;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --panel: #1a1f1c; --ink: #e6ebe8; --muted: #9aa6a0; --line: #2c3430;
+  --accent: #5cc3a6; --accent-soft: #1c3a32; --cliente: #1c2330; --agente: #2a261d; --alvo: #3d3413; --alvo-line: #e0b43a;
+  --sim: #5cc3a6; --nao: #e58a78; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1c; --ink: #e6ebe8; --muted: #9aa6a0; --line: #2c3430;
+  --accent: #5cc3a6; --accent-soft: #1c3a32; --cliente: #1c2330; --agente: #2a261d; --alvo: #3d3413; --alvo-line: #e0b43a;
+  --sim: #5cc3a6; --nao: #e58a78; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body); padding-inline: 16px; padding-block: 12px 40px }
+.wrap { max-width: 1560px; margin: 0 auto; display: grid; gap: 14px }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; justify-content: space-between }
+h1 { font-size: 18px; font-weight: 600; margin: 0; text-wrap: balance }
+.meta { color: var(--muted); font-size: 12.5px }
+.prog { display: flex; align-items: center; gap: 10px; min-width: 240px; flex: 1 1 240px; max-width: 420px }
+.bar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0 }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 13px }
+.status { font-size: 12px; color: var(--muted) }
+.status.err { color: var(--nao) }
+.grid { display: grid; grid-template-columns: 270px minmax(0, 1fr) 380px; gap: 14px; align-items: start }
+@media (max-width: 1180px) { .grid { grid-template-columns: 240px minmax(0,1fr) } .side { grid-column: 1 / -1; position: static; max-height: none } }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0,1fr) } .ficha { position: static; max-height: none } }
+.conv { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; min-width: 0 }
+.convhead { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 12.5px; color: var(--muted) }
+.chip { font-family: var(--f-mono); font-size: 11.5px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line) }
+.chip.gab { border-color: var(--accent); color: var(--accent) }
+.lang { margin-left: auto; display: flex; gap: 4px }
+.lang button { font: inherit; font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 6px; cursor: pointer }
+.lang button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent) }
+.thread { display: grid; gap: 8px; max-height: 64vh; overflow-y: auto; padding-right: 4px }
+.m { padding: 9px 11px; border-radius: 8px; border: 1px solid transparent; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap }
+.m.c { background: var(--cliente); margin-right: 12% }
+.m.a { background: var(--agente); margin-left: 12% }
+.m .who { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; margin-bottom: 3px; font-family: var(--f-mono) }
+.m.alvo { background: var(--agente); border: 2px solid var(--alvo-line) }
+.m .quem { font-family: var(--f-body); font-weight: 600; font-size: 11px; letter-spacing: .06em; padding: 1px 7px; border-radius: 4px }
+.m.c .quem { background: var(--panel); color: var(--muted); border: 1px solid var(--line) }
+.m.a .quem { background: var(--panel); color: var(--ink); border: 1px solid var(--line) }
+.alvobadge { font-family: var(--f-body); font-weight: 600; font-size: 11px; letter-spacing: .06em; background: var(--alvo-line); color: #1d2320; padding: 1px 8px; border-radius: 4px }
+.posinfo { font-size: 12.5px; color: var(--muted) }
+.m.depois { opacity: .38 }
+.m .tag { font-family: var(--f-mono); font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--panel); border: 1px solid var(--line) }
+.side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 10px); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 14px }
+.q { display: grid; gap: 7px }
+.q > b { font-size: 13px; font-weight: 600 }
+.q small { color: var(--muted); font-size: 12px; line-height: 1.4 }
+.row { display: flex; flex-wrap: wrap; gap: 6px }
+.opt { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; display: inline-flex; gap: 6px; align-items: center }
+.opt kbd { font-family: var(--f-mono); font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px }
+.opt.pri { font-weight: 600; padding: 9px 12px }
+.opt[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 500 }
+.opt.sim[aria-pressed="true"] { border-color: var(--sim); color: var(--sim) }
+.opt.nao[aria-pressed="true"] { border-color: var(--nao); color: var(--nao); background: transparent }
+.opt:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+input[type=text] { font: 13px var(--f-mono); padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); width: 100% }
+.def { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; line-height: 1.45 }
+.def b { color: var(--ink); font-weight: 500 }
+.nav { display: flex; gap: 8px; flex-wrap: wrap }
+.btn { font: inherit; font-size: 13px; padding: 8px 12px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 500 }
+.btn:disabled { opacity: .45; cursor: default }
+.done { font-size: 12.5px; color: var(--accent) }
+[hidden] { display: none !important }
+@media (prefers-reduced-motion: no-preference) { .bar > i { transition: width .25s } }
+</style>
+<style>
+.motivos { display: grid; gap: 5px }
+.motivos .opt, .subs .opt { width: 100%; justify-content: flex-start; text-align: left }
+.subs { display: grid; gap: 5px; padding-left: 10px; border-left: 2px solid var(--accent-soft) }
+.defbox { font-size: 12px; color: var(--muted); line-height: 1.45; background: var(--bg); border-radius: 7px; padding: 8px 10px }
+.defbox b { color: var(--ink) }
+textarea { font: 13px var(--f-body); padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); width: 100%; min-height: 56px; resize: vertical }
+.jev { font-size: 12.5px; border: 1px dashed var(--line); border-radius: 7px; padding: 8px 10px; display: grid; gap: 6px }
+.jev .lbl { font-family: var(--f-mono); font-size: 11px; color: var(--muted) }
+.probs { display: grid; gap: 9px; font-size: 13px }
+.probs .pr { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 10px; row-gap: 4px; align-items: baseline }
+.probs .pn { overflow-wrap: anywhere; line-height: 1.3 }
+.probs .pc { font-family: var(--f-mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted) }
+.probs .pb { grid-column: 1 / -1; height: 5px; background: var(--line); border-radius: 3px; overflow: hidden }
+.probs .pb > i { display: block; height: 100%; background: var(--accent); opacity: .75 }
+.probs .pr.sel .pn { font-weight: 600; color: var(--accent) }
+.probs .pr.sel .pn::before { content: "✓ " }
+.probs .pr.sel .pb > i { opacity: 1 }
+.probs .resto { font-size: 12px; color: var(--muted); line-height: 1.45 }
+.probs .resto b { font-weight: 500; color: var(--muted) }
+.probsub { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 8px }
+.ficha { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 10px); max-height: calc(100vh - 20px); overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 14px; align-content: start; font-size: 12.5px; min-width: 0 }
+.ficha .ft { font-size: 11px; letter-spacing: .06em; font-weight: 600; color: var(--muted) }
+.ficha .fm { color: var(--muted) }
+.ficha .ph { display: grid; gap: 2px }
+.ficha .ph b { font-size: 14px; font-weight: 600 }
+.ficha .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.ficha .kpi { background: var(--bg); border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px }
+.ficha .kpi span { font-size: 11px; color: var(--muted) }
+.ficha .kpi b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums }
+.ficha .kpi b.neg { color: var(--nao) }
+.ficha .sit { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px }
+.ficha .pill { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line) }
+.ficha .pill.alerta { border-color: var(--nao); color: var(--nao) }
+.ficha .pill.info { border-color: var(--accent); color: var(--accent) }
+.ficha .tl { display: grid; gap: 0; position: relative }
+.ficha .ev { display: grid; grid-template-columns: 12px minmax(0,1fr); gap: 10px; padding-bottom: 12px; position: relative }
+.ficha .ev::before { content: ""; position: absolute; left: 5px; top: 12px; bottom: 0; width: 2px; background: var(--line) }
+.ficha .ev:last-child::before { display: none }
+.ficha .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; background: var(--muted); z-index: 1 }
+.ficha .ev.compra .dot { background: var(--accent) }
+.ficha .ev.estorno .dot, .ficha .ev.disputa .dot { background: var(--nao) }
+.ficha .ev.envio .dot { background: #5b8def }
+.ficha .ev.msg .dot { background: var(--alvo-line); box-shadow: 0 0 0 3px color-mix(in srgb, var(--alvo-line) 30%, transparent) }
+.ficha .ev .quando { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums }
+.ficha .ev .oque { display: flex; justify-content: space-between; gap: 8px; font-weight: 500 }
+.ficha .ev.estorno .oque .v { color: var(--nao) }
+.ficha .ev.msg .oque { color: var(--alvo-line) }
+.ficha .ev .extra { font-size: 11.5px; color: var(--muted) }
+.ficha .outras { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px }
+.ficha .oc { display: flex; justify-content: space-between; gap: 8px; font-size: 12px }
+.ficha .rod { font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px }
+.iabox { border: 2px solid var(--accent); border-radius: 9px; padding: 10px 12px; display: grid; gap: 7px; background: var(--accent-soft) }
+.iabox .lbl { font-family: var(--f-mono); font-size: 11px; color: var(--muted) }
+.iabox .sug { font-size: 14px; font-weight: 600 }
+.iabox .just { font-size: 12.5px; line-height: 1.45 }
+.iabox .btn.pri { justify-self: start }
+.div { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: var(--nao); color: #fff }
+.side { max-height: calc(100vh - 20px); overflow-y: auto }
+a.cw { color: var(--accent); font-size: 12.5px }
+details.leg { font-size: 12.5px } details.leg summary { cursor: pointer; color: var(--accent) }
+details.leg dl { margin: 8px 0 0; display: grid; gap: 6px } details.leg dt { font-weight: 600 } details.leg dd { margin: 0 0 0 10px; color: var(--muted) }
+</style>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Rotulador de Motivo</h1>
+      <div class="meta"><span id="intro">Por que o cliente nos procurou? Leia a conversa inteira e escolha <b>motivo</b> e <b>submotivo</b> na lista <b>proposta (v3)</b>. Se nenhuma opção servir, diga o que falta: é isso que valida a lista.</span></div>
+    </div>
+    <div class="prog"><div class="bar" aria-hidden="true"><i id="barra"></i></div><span class="num" id="contagem">0 / 0</span><span class="num" id="contDuv" style="color:var(--alvo-line)"></span></div>
+    <form id="busca" class="row" style="gap:6px;align-items:center" role="search">
+      <input type="text" id="buscaConv" inputmode="numeric" placeholder="nº da conversa" aria-label="Ir para a conversa" style="width:150px">
+      <button type="submit" class="btn">Ir</button>
+    </form>
+    <span class="status" id="status">Conectando ao armazenamento…</span>
+  </header>
+  <div class="grid">
+    <aside class="ficha" id="ficha" aria-label="Ficha do Pedido"></aside>
+    <section class="conv" aria-label="Conversa">
+      <div class="convhead">
+        <span class="estado" id="estado"></span>
+        <span class="div" id="divTag" hidden>IA ≠ JEV</span>
+        <span class="chip" id="convid">—</span>
+        <a class="cw" id="cwlink" target="_blank" rel="noopener">abrir no Chatwoot ↗</a>
+        <span id="canal"></span>
+        <span id="extra"></span>
+        <div class="lang" role="group" aria-label="Idioma">
+          <button type="button" id="lpt" aria-pressed="true">PT</button>
+          <button type="button" id="len" aria-pressed="false">EN original</button>
+        </div>
+      </div>
+      <div class="thread" id="thread"></div>
+    </section>
+    <aside class="side" aria-label="Rótulo">
+      <div class="iabox" id="iabox" hidden>
+        <span class="lbl" id="iaLbl">SUGESTÃO DA IA</span>
+        <span class="sug" id="iaSug"></span>
+        <span class="just" id="iaJust"></span>
+        <button type="button" class="btn pri" id="iaOk">✓ Concordo e próximo</button>
+      </div>
+      <div class="jev" id="disp" hidden>
+        <span class="lbl" id="dispInfo"></span>
+        <b style="font-size:13px" id="dispTit">O Jev ficou entre estas duas. Qual é o motivo?</b>
+        <div id="dispSug" hidden style="font-size:13px;line-height:1.45;padding:8px 10px;border:1px dashed var(--line);border-radius:7px"></div>
+        <div class="motivos" id="dispBtns"></div>
+        <small style="color:var(--muted);font-size:12px">Se não for nenhuma das duas, escolha na lista abaixo.</small>
+      </div>
+      <div class="jev" id="jevSug" hidden><span class="lbl">SUGESTÃO DO JEV (lista atual, v2)</span><span id="jevTxt"></span></div>
+      <div class="q"><b>Motivo (v3)</b><div class="motivos" id="motivos"></div></div>
+      <div class="defbox" id="defMot" hidden></div>
+      <div class="q" id="blocoSub" hidden><b>Submotivo <small id="subOpc" hidden>(opcional)</small></b><div class="subs" id="subs"></div></div>
+      <div class="defbox" id="defSub" hidden></div>
+      <div class="q">
+        <label class="row" style="align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="semOpcao"> Nenhuma opção da lista serve bem</label>
+        <textarea id="obs" placeholder="Opcional: o que você colocaria, ou por que ficou confuso (ex.: 'isto é cancelamento, não arrependimento')"></textarea>
+        <label class="row" style="align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="duvida"> Fiquei em dúvida entre duas opções</label>
+      </div>
+      <div class="jev" id="jevAval" hidden>
+        <span class="lbl">CLASSIFICAÇÃO ATUAL DO JEV (lista v2)</span><span id="jevAvalTxt"></span>
+        <div class="row"><b style="font-size:12.5px">Com a lista atual, ela está certa?</b></div>
+        <div class="row">
+          <button type="button" class="opt sim" id="v2ok" aria-pressed="false">Certa</button>
+          <button type="button" class="opt" id="v2meio" aria-pressed="false">Motivo certo, sub errado</button>
+          <button type="button" class="opt nao" id="v2err" aria-pressed="false">Errada</button>
+        </div>
+      </div>
+      <div class="nav">
+        <button type="button" class="btn" id="ant">← Anterior</button>
+        <button type="button" class="btn pri" id="prox">Salvar e próximo ↵</button>
+        <button type="button" class="btn" id="pular">Próximo sem rótulo</button>
+      </div>
+      <div class="done" id="fim" hidden>Tudo rotulado. Pode fechar; o Claude lê daqui.</div>
+      <div class="jev" id="probBox" hidden>
+        <span class="lbl">PROBABILIDADES DO JEV · MOTIVO</span>
+        <div class="probs" id="probMot"></div>
+        <div class="probsub" id="probSubBox" hidden>
+          <span class="lbl" id="probSubLbl"></span>
+          <div class="probs" id="probSub"></div>
+        </div>
+      </div>
+      <details class="leg"><summary>Ver a lista v3 inteira com definições</summary><dl id="legenda"></dl></details>
+    </aside>
+  </div>
+</div>
+<script>
+const DADOS = __DADOS__;
+const TAXO = __TAXO__;
+const AMB = DADOS.modo === "ambiguos";
+const COL = AMB ? "rotulos_motivo_amb" : "rotulos_motivo";
+const LSK = AMB ? "posm_amb2" : "posm";
+const CW = "https://chat.institutoexperience.com/app/accounts/1/conversations/";
+const rot = {};
+let pos = 0, lang = "pt", db = null, podeGravar = true, atual;
+const $ = id => document.getElementById(id);
+const motPorCod = Object.fromEntries(TAXO.map(m => [m.codigo, m]));
+const motPorNome = Object.fromEntries(TAXO.map(m => [m.nome, m]));
+function vazio() { return { motivo: null, sub: null, semOpcao: false, obs: "", duvida: false, v2: null, concordou_ia: false }; }
+function lerPos() { try { const p = parseInt(localStorage.getItem(LSK) || "0", 10); if (p >= 0 && p < DADOS.casos.length) pos = p; } catch (e) {} }
+function gravarPos() { try { localStorage.setItem(LSK, String(pos)); } catch (e) {} }
+function btn(lab, pressed, on, cls) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "opt" + (cls ? " " + cls : "");
+  b.textContent = lab; b.setAttribute("aria-pressed", String(pressed)); b.onclick = on; return b;
+}
+function renderPainel() {
+  const c = DADOS.casos[pos];
+  $("iabox").hidden = !c.ia;
+  $("divTag").hidden = !c.diverge;
+  if (c.ia) {
+    $("iaLbl").textContent = "SUGESTÃO DA IA · certeza " + (c.ia.certeza || "—") + (c.diverge ? " · o Jev pensa diferente" : "");
+    $("iaSug").textContent = c.ia.motivo + (c.ia.submotivo ? " › " + c.ia.submotivo : "");
+    $("iaJust").textContent = c.ia.justificativa || "";
+  }
+  $("disp").hidden = !c.disputa;
+  if (c.disputa) {
+    $("dispInfo").textContent = c.resolvido
+      ? "NA LISTA " + (DADOS.lista || "NOVA").toUpperCase() + " O JEV JÁ DECIDIU (" + Math.round(c.conf * 100) + "% de confiança) · só confirme"
+      : (c.qt_par ? "DÚVIDA Nº " + c.rank_par + " · " + c.qt_par + " casos do dia com esta mesma dúvida" : "O JEV (probabilidades)");
+    $("dispTit").textContent = c.resolvido ? "Top 2 do Jev agora. Qual é o motivo?" : "O Jev ficou entre estas duas. Qual é o motivo?";
+    $("dispSug").hidden = !c.sugestao;
+    if (c.sugestao) $("dispSug").textContent = "Sugestão de fronteira: " + c.sugestao + " Se não concordar, escreva no campo de observação como você separaria.";
+    $("dispBtns").innerHTML = "";
+    c.disputa.forEach(([nome, p]) => { const mm = motPorNome[nome]; if (!mm) return;
+      $("dispBtns").append(btn(nome + "  ·  " + Math.round(p * 100) + "%", atual.motivo === mm.codigo, () => { if (atual.motivo !== mm.codigo) { atual.motivo = mm.codigo; atual.sub = null; } renderPainel(); }, "pri")); });
+  }
+  $("motivos").innerHTML = "";
+  TAXO.forEach(m => $("motivos").append(btn(m.nome, atual.motivo === m.codigo, () => { if (atual.motivo !== m.codigo) { atual.motivo = m.codigo; atual.sub = null; } renderPainel(); })));
+  const m = motPorCod[atual.motivo];
+  $("defMot").hidden = !m; if (m) $("defMot").innerHTML = "";
+  if (m) { const b = document.createElement("b"); b.textContent = m.nome + ": "; $("defMot").append(b, document.createTextNode(m.definicao_pt || "")); }
+  const subs = (m && m.submotivos) || [];
+  $("blocoSub").hidden = !subs.length; $("subs").innerHTML = ""; $("subOpc").hidden = !AMB;
+  subs.forEach(s => $("subs").append(btn(s.nome, atual.sub === s.codigo, () => { atual.sub = s.codigo; renderPainel(); })));
+  const s = subs.find(x => x.codigo === atual.sub);
+  $("defSub").hidden = !s; $("defSub").innerHTML = "";
+  if (s) { const b = document.createElement("b"); b.textContent = s.nome + ": "; $("defSub").append(b, document.createTextNode(s.definicao_pt || "")); }
+  $("semOpcao").checked = atual.semOpcao; if ($("obs").value !== atual.obs) $("obs").value = atual.obs; $("duvida").checked = atual.duvida;
+  // Jev: metade vê a sugestão desde o início; na outra metade, a classificação atual só aparece depois do rótulo (sem ancorar)
+  const j = c.jev_v2;
+  $("jevSug").hidden = !(c.mostra && j); if (c.mostra && j) $("jevTxt").textContent = j.motivo + " › " + (j.sub || "—") + "  (" + j.faixa + ")";
+  const temRotulo = atual.motivo || atual.semOpcao;
+  $("jevAval").hidden = !(j && temRotulo);
+  if (j) $("jevAvalTxt").textContent = j.motivo + " › " + (j.sub || "—") + "  (" + j.faixa + ")";
+  $("v2ok").setAttribute("aria-pressed", String(atual.v2 === "certa"));
+  $("v2meio").setAttribute("aria-pressed", String(atual.v2 === "motivo_certo"));
+  $("v2err").setAttribute("aria-pressed", String(atual.v2 === "errada"));
+  renderProbs(c);
+  const precisaSub = !AMB && subs.length > 0 && !atual.semOpcao;
+  $("prox").disabled = !podeGravar || !temRotulo || (atual.motivo && precisaSub && !atual.sub) || (atual.semOpcao && !atual.obs.trim() && !atual.motivo) || (j && !atual.v2);
+}
+function linhasProb(el, lista, selNome) {
+  // mostra por extenso as opções com ≥ 1% (e a que você marcou); o resto vira uma linha só
+  el.innerHTML = "";
+  const resto = [];
+  lista.forEach(([nome, p]) => {
+    if (p < 0.01 && nome !== selNome) { resto.push(nome); return; }
+    const r = document.createElement("div"); r.className = "pr" + (nome === selNome ? " sel" : "");
+    const a = document.createElement("span"); a.className = "pn"; a.textContent = nome;
+    const t = document.createElement("span"); t.className = "pc"; t.textContent = (p < 0.01 ? "<1" : Math.round(p * 100)) + "%";
+    const b = document.createElement("div"); b.className = "pb"; const i = document.createElement("i"); i.style.width = Math.max(1, p * 100) + "%"; b.append(i);
+    r.append(a, t, b); el.append(r);
+  });
+  if (resto.length) {
+    const d = document.createElement("div"); d.className = "resto";
+    const b = document.createElement("b"); b.textContent = "Abaixo de 1%: ";
+    d.append(b, document.createTextNode(resto.join(" · "))); el.append(d);
+  }
+}
+function renderProbs(c) {
+  const pr = c.probs;
+  $("probBox").hidden = !pr;
+  if (!pr) return;
+  const m = motPorCod[atual.motivo];
+  linhasProb($("probMot"), pr.motivo, m && m.nome);
+  const temSub = !!(pr.sub && pr.sub.length);
+  $("probSubBox").hidden = !temSub;
+  if (temSub) {
+    $("probSubLbl").textContent = "SUBMOTIVO · dentro de " + pr.sub_de;
+    const md = motPorNome[pr.sub_de];
+    const s = md && md.codigo === atual.motivo && (md.submotivos || []).find(x => x.codigo === atual.sub);
+    linhasProb($("probSub"), pr.sub, s && s.nome);
+  } else $("probSub").innerHTML = "";
+}
+const TIPO_ITEM = { front: "compra principal", "main purchase": "compra principal", up1: "upsell 1", up2: "upsell 2", up3: "upsell 3", upsell_1: "upsell 1", upsell_2: "upsell 2", upsell_3: "upsell 3", bump: "bump", downsell: "downsell", downsell_1: "downsell 1", downsell_2: "downsell 2", downsell_3: "downsell 3" };
+const SEM_PED = { sem_chave: "sem e-mail/telefone/pedido para buscar", sem_grupo_na_janela: "achou o cliente, mas nenhum pedido na janela", ambiguo: "mais de um pedido possível, não decidiu", nao_processado: "Ficha não rodou para este caso" };
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function usd(v) { return "$" + (v || 0).toFixed(2); }
+function fdt(x) { if (!x) return "—"; const [d, h] = x.split(" "); const [y, m, dd] = d.split("-"); return dd + "/" + m + (h ? " " + h : ""); }
+const SIT = { retido_integral: "Nada estornado", retido_parcial: "Estorno parcial", reembolso_total: "Reembolso total", disputa: "Em disputa", restocking: "Restocking" };
+function renderFicha(c) {
+  const f = c.ficha, box = $("ficha"); box.innerHTML = "";
+  box.append(el("div", "ft", "FICHA DO PEDIDO"));
+  if (!f) { box.append(el("div", "fm", "Sem dados.")); return; }
+  if (!f.grupos.length) {
+    box.append(el("div", "fm", "Sem pedido identificado: " + (SEM_PED[f.sem_pedido] || f.sem_pedido)));
+    box.append(tlMsg(f)); renderOutras(f, box, null); return;
+  }
+  f.grupos.forEach(g => {
+    const prod = [...new Set(g.itens.map(i => i.produto).filter(Boolean))].join(", ");
+    const ph = el("div", "ph"); ph.append(el("b", null, prod || "Pedido"), el("span", "fm", g.gateway + " · pedido " + g.pedido));
+    box.append(ph);
+    const k = el("div", "kpis");
+    const k1 = el("div", "kpi"); k1.append(el("span", null, "Cobrado"), el("b", null, usd(g.vl_em_jogo)));
+    const pc = g.vl_em_jogo ? Math.round(100 * g.vl_estornado / g.vl_em_jogo) : 0;
+    const k2 = el("div", "kpi"); k2.append(el("span", null, "Estornado"), el("b", g.vl_estornado > 0 ? "neg" : null, usd(g.vl_estornado) + (g.vl_estornado > 0 ? " · " + pc + "%" : "")));
+    const sit = el("div", "sit");
+    sit.append(el("span", "pill", SIT[g.desfecho] || (g.desfecho || "—").replace(/_/g, " ")));
+    if (g.ja_feito_antes) sit.append(el("span", "pill alerta", "estorno ANTES do cliente escrever"));
+    if (g.disputa) sit.append(el("span", "pill alerta", "disputa"));
+    if (g.fora_garantia) sit.append(el("span", "pill alerta", "fora da garantia"));
+    if (g.devolucao) sit.append(el("span", "pill info", "devolução: " + g.devolucao.replace(/_/g, " ")));
+    k.append(k1, k2, sit); box.append(k);
+    const tl = el("div", "tl");
+    const evs = (g.linha_do_tempo || []).slice();
+    if (f.dt_1a_msg) evs.push({ dt: f.dt_1a_msg, tipo: "msg", txt: "1ª mensagem do cliente", vl: null, extra: null });
+    evs.sort((a, b) => (a.dt || "").localeCompare(b.dt || ""));
+    evs.forEach(e => {
+      const r = el("div", "ev " + e.tipo); r.append(el("span", "dot"));
+      const body = el("div");
+      body.append(el("div", "quando", fdt(e.dt)));
+      const o = el("div", "oque"); o.append(el("span", null, e.txt)); if (e.vl != null) o.append(el("span", "v", (e.tipo === "estorno" ? "− " : "") + usd(e.vl)));
+      body.append(o); if (e.extra) body.append(el("div", "extra", e.extra));
+      r.append(body); tl.append(r);
+    });
+    box.append(tl);
+    box.append(el("div", "rod", "Achado por " + (g.achado_por || "—").replace(/_/g, " ") + " · regra " + (g.regra || "—").replace(/_/g, " ")));
+  });
+  renderOutras(f, box, true);
+}
+function tlMsg(f) { const tl = el("div", "tl"); if (f.dt_1a_msg) { const r = el("div", "ev msg"); r.append(el("span", "dot")); const b = el("div"); b.append(el("div", "quando", fdt(f.dt_1a_msg))); const o = el("div", "oque"); o.append(el("span", null, "1ª mensagem do cliente")); b.append(o); r.append(b); tl.append(r); } return tl; }
+function renderOutras(f, box) {
+  const h = f.historico || [];
+  if (!h.length) return;
+  const outras = h.filter(g => !g.linked);
+  const tot = h.reduce((a, g) => a + g.items.reduce((b, i) => b + (i.amount_usd || 0), 0), 0);
+  const w = el("div", "outras");
+  w.append(el("div", "ft", "CLIENTE"), el("div", "fm", "Cliente desde " + fdt(h[0].date) + " · " + h.length + " pedido(s) · " + usd(tot) + " no total"));
+  if (outras.length) {
+    w.append(el("div", "fm", "Outras compras (fora deste caso):"));
+    outras.slice().reverse().forEach(g => g.items.forEach(i => {
+      const r = el("div", "oc");
+      r.append(el("span", null, fdt(i.date) + " · " + (TIPO_ITEM[i.type] || i.type) + " · " + (i.product || "—") + (i.traffic_source ? " · via " + i.traffic_source.replace(/_/g, " ") : "")), el("span", null, usd(i.amount_usd)));
+      w.append(r);
+    }));
+  }
+  box.append(w);
+}
+function renderConversa() {
+  const c = DADOS.casos[pos];
+  $("convid").textContent = "caso " + (pos + 1) + " · conv " + c.display;
+  $("cwlink").href = CW + c.display;
+  $("estado").hidden = !AMB;
+  $("estado").className = "estado " + (c.resolvido ? "dec" : "duv");
+  $("estado").textContent = c.resolvido ? "JEV JÁ DECIDIU · só confirme" : "EM DÚVIDA";
+  $("canal").textContent = c.canal || "";
+  $("extra").textContent = (c.qt_conversas > 1 ? c.qt_conversas + " conversas no caso · " : "") + (c.qt_msgs_total > c.msgs.length ? "mostrando " + c.msgs.length + " de " + c.qt_msgs_total + " msgs" : "");
+  renderFicha(c);
+  const th = $("thread"); th.innerHTML = "";
+  c.msgs.forEach(m => {
+    const d = document.createElement("div"); d.className = "m " + (m.q === "c" ? "c" : "a");
+    const w = document.createElement("div"); w.className = "who";
+    const s1 = document.createElement("span"); s1.className = "quem"; s1.textContent = m.q === "c" ? "CLIENTE" : "AGENTE";
+    const s2 = document.createElement("span"); s2.textContent = m.t || ""; w.append(s1, s2);
+    const tx = document.createElement("div"); tx.textContent = (lang === "pt" ? (m.pt || m.x) : (m.x || m.pt)) || "";
+    d.append(w, tx); th.append(d);
+  });
+  th.scrollTop = 0;
+}
+function renderProgresso() {
+  const n = DADOS.casos.filter(c => rot[c.caso]).length;
+  $("contagem").textContent = n + " / " + DADOS.casos.length;
+  $("barra").style.width = (100 * n / DADOS.casos.length) + "%";
+  $("fim").hidden = n < DADOS.casos.length;
+  if (AMB) {
+    const duv = DADOS.casos.filter(c => !c.resolvido);
+    $("contDuv").textContent = " · em dúvida " + duv.filter(c => rot[c.caso]).length + "/" + duv.length;
+  }
+}
+function carregarAtual() { const r = rot[DADOS.casos[pos].caso]; atual = r ? { motivo: r.motivo, sub: r.sub, semOpcao: !!r.semOpcao, obs: r.obs || "", duvida: !!r.duvida, v2: r.v2 || null } : vazio(); }
+function ir(p) { pos = Math.max(0, Math.min(DADOS.casos.length - 1, p)); gravarPos(); carregarAtual(); renderConversa(); renderPainel(); }
+async function salvar() {
+  if ($("prox").disabled) return;
+  const c = DADOS.casos[pos];
+  const doc = { caso: c.caso, motivo: atual.motivo, sub: atual.sub, semOpcao: atual.semOpcao, obs: atual.obs.trim(),
+    duvida: atual.duvida, v2: atual.v2, concordou_ia: !!atual.concordou_ia, ia: c.ia ? c.ia.motivo + " › " + (c.ia.submotivo || "") : null, viu_jev: !!c.mostra, taxo: DADOS.taxo_versao, par: c.par || null, disputa: c.disputa || null, versao: DADOS.versao, ts: new Date().toISOString() };
+  rot[c.caso] = doc; renderProgresso();
+  if (db) {
+    try { await db.collection(COL).doc(c.caso).set(doc); $("status").textContent = "Salvo"; $("status").className = "status"; }
+    catch (e) {
+      $("status").textContent = "Não salvou (" + (e && e.code || "erro") + "). Tente de novo."; $("status").className = "status err";
+      delete rot[c.caso]; renderProgresso(); return;
+    }
+  }
+  // sempre o 1º sem rótulo da lista (em dúvida vêm primeiro); não depende de onde você estava
+  const prox = AMB ? DADOS.casos.findIndex(x => !rot[x.caso]) : DADOS.casos.findIndex((x, i) => i > pos && !rot[x.caso]);
+  ir(prox >= 0 ? prox : Math.min(pos + 1, DADOS.casos.length - 1));
+}
+function legenda() {
+  const dl = $("legenda");
+  TAXO.forEach(m => {
+    const dt = document.createElement("dt"); dt.textContent = m.nome;
+    const dd = document.createElement("dd"); dd.textContent = (m.definicao_pt || "") + (m.submotivos && m.submotivos.length ? "  Submotivos: " + m.submotivos.map(s => s.nome).join(" · ") : "");
+    dl.append(dt, dd);
+  });
+}
+$("semOpcao").onchange = e => { atual.semOpcao = e.target.checked; renderPainel(); };
+$("obs").oninput = e => { atual.obs = e.target.value; renderPainel(); };
+$("duvida").onchange = e => { atual.duvida = e.target.checked; };
+$("v2ok").onclick = () => { atual.v2 = "certa"; renderPainel(); };
+$("v2meio").onclick = () => { atual.v2 = "motivo_certo"; renderPainel(); };
+$("v2err").onclick = () => { atual.v2 = "errada"; renderPainel(); };
+$("prox").onclick = salvar;
+function concordarIA() {
+  const c = DADOS.casos[pos]; if (!c.ia) return;
+  const m = motPorNome[c.ia.motivo]; if (!m) return;
+  atual.motivo = m.codigo;
+  const s = (m.submotivos || []).find(x => x.nome === c.ia.submotivo); atual.sub = s ? s.codigo : null;
+  atual.concordou_ia = true; renderPainel(); salvar();
+}
+$("iaOk").onclick = concordarIA;
+$("busca").onsubmit = e => {
+  e.preventDefault();
+  const v = ($("buscaConv").value || "").trim();
+  const i = DADOS.casos.findIndex(c => String(c.display) === v || c.caso === v);
+  if (i >= 0) { ir(i); $("status").textContent = "Caso " + (i + 1) + " de " + DADOS.casos.length; $("status").className = "status"; }
+  else { $("status").textContent = "Conversa " + v + " não está nestes 40 casos."; $("status").className = "status err"; }
+};
+$("ant").onclick = () => ir(pos - 1);
+$("pular").onclick = () => { const p = DADOS.casos.findIndex(x => !rot[x.caso]); if (p >= 0) ir(p); };
+$("lpt").onclick = () => { lang = "pt"; $("lpt").setAttribute("aria-pressed","true"); $("len").setAttribute("aria-pressed","false"); renderConversa(); };
+$("len").onclick = () => { lang = "en"; $("len").setAttribute("aria-pressed","true"); $("lpt").setAttribute("aria-pressed","false"); renderConversa(); };
+document.addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "TEXTAREA" || e.target.id === "buscaConv")) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "Enter") { e.preventDefault(); if (!atual.motivo && !atual.semOpcao && DADOS.casos[pos].ia) concordarIA(); else salvar(); } else if (e.key === "ArrowLeft") ir(pos - 1); else if (e.key === "ArrowRight") ir(pos + 1);
+});
+if (AMB && DADOS.versao.includes("leva3")) { $("intro").innerHTML = "A <b>IA já rotulou</b> cada caso com uma justificativa curta. Bata o olho: se concorda, clique <b>✓ Concordo</b> (ou Enter). Se não, escolha o motivo certo na lista. Os casos em que a IA e o Jev discordam vêm primeiro."; document.querySelector("h1").textContent = "Rotulador de Motivo: revisão da IA (leva 3)"; }
+else if (AMB) { $("intro").innerHTML = "Só os casos em que o <b>Jev ficou em dúvida</b> entre dois motivos. Leia e escolha o certo; o submotivo é opcional. Cada resposta sua ensina a fronteira para todos os casos parecidos."; document.querySelector("h1").textContent = "Rotulador de Motivo: casos em dúvida" + (DADOS.versao.includes("leva2") ? " (leva 2)" : ""); }
+legenda(); if (!AMB) lerPos(); carregarAtual(); renderConversa(); renderPainel(); renderProgresso();
+(async () => {
+  try { db = await (window.claude && window.claude.use ? window.claude.use("db") : null); } catch (e) { db = null; }
+  if (!db) { $("status").textContent = "Armazenamento indisponível: os rótulos não serão salvos nesta visita."; $("status").className = "status err"; podeGravar = false; renderPainel(); return; }
+  $("status").textContent = "Conectado";
+  let primeira = true;
+  db.collection(COL).onSnapshot(snap => {
+    snap.docs.forEach(d => { const v = d.data(); if (v) rot[d.id] = v; });
+    if (primeira) { primeira = false; const p = DADOS.casos.findIndex(x => !rot[x.caso]); if (p >= 0 && p !== pos) { renderProgresso(); ir(p); return; } }
+    renderProgresso();
+    if (!atual.motivo && !atual.semOpcao) { carregarAtual(); renderPainel(); }
+  }, e => { $("status").textContent = "Conexão perdida (" + e.code + "). Recarregue a página."; $("status").className = "status err"; });
+})();
+</script>

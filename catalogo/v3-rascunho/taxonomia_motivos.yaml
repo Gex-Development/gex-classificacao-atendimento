@@ -1,0 +1,523 @@
+# Taxonomia de motivos v3 — RASCUNHO (não publicado; não usar em produção)
+# Análise e justificativa: docs/taxonomia/2026-09-29-analise-e-proposta-v3.md
+# Eixo único: POR QUE o cliente entrou em contato (motivo declarado), não o que ele pede nem em que etapa o caso está.
+versao: v3.12
+data: '2026-09-29'
+status: proposta_para_revisao
+
+regras_gerais:
+  primeira_demanda: >-
+    The reason is WHY the customer made their FIRST request, not the topic most repeated. The explanation of that
+    first request counts wherever it appears: "cancel my order" and, in the next message or when we ask, "you
+    charged me twice" -> the reason is the double charge (unless it is only an objection to our retention offer).
+    What does NOT count is a NEW, independent demand that starts later (first wants to buy more, a day later asks
+    where the order is): that goes to the message timeline, not to the reason.
+  causa_vence_rotulo: >-
+    If the customer calls it a scam, fraud or theft BECAUSE of a concrete problem (an extra charge or upsell, a
+    product that did not work, a late or missing delivery, a refund not received), the reason is that concrete
+    problem. Calling it a scam is the customer's reaction, like threatening a dispute; it is recorded by a
+    separate question, never as the reason. Two things ARE Confiança's own causes, not reactions: the ad, video
+    or pitch lied or changed after the purchase (bait and switch, 3 doses a day, buy more bottles), the customer
+    saying they NEVER ordered or authorized the purchase at all is its own reason (Compra não reconhecida).
+  ancora_temporal: >-
+    Classify by the reason the customer gives for the request. An objection to OUR OFFER itself (the partial
+    refund is too small or insulting, the restocking fee, "the guarantee said 100%", threat to dispute or call a
+    lawyer) does NOT change the reason. But a FACT about the purchase revealed later, even after our offer, IS
+    the reason: what was charged ("I ordered 6 bottles for $294 and you took $653"), health, the ad or video
+    being fake, not recognizing the order. A reason given when we ASK why still counts. "Cancel" with no reason
+    is only provisional: it becomes the reason revealed later in the case.
+  caso_vs_acompanhamento: >-
+    If the original reason (health, add-on, did not work, etc.) appears anywhere in the case, use it, even if
+    most messages are about refund status. Use 'acompanhamento_reembolso' only when the case shows no original
+    reason and the customer only follows up a request already made.
+  sem_mensagem: 'Case with no customer text at all -> sem_demanda/sem_mensagem_cliente by RULE, before calling the model.'
+  alavanca_nao_e_motivo: 'Dispute, chargeback, BBB, lawyer, "call my bank" are leverage, never the reason.'
+
+instrucao_c1_en: >-
+  Read the WHOLE case. Why did the customer contact us? Pick the reason the customer states for the request,
+  not objections to our offers. "Cancel / refund" with no stated reason is 'Motivo não declarado',
+  never 'Arrependimento'.
+
+motivos:
+
+- codigo: cancelamento_sem_motivo
+  nome: Motivo não declarado
+  definicao_pt: 'Pede cancelamento, devolução ou reembolso e não dá nenhum motivo no caso, nem quando perguntado. É provisório: se o motivo aparece depois, o caso vai para ele e a trajetória registra "não declarado → motivo". O pedido em si (cancelar, reembolsar) fica nas perguntas por mensagem, não no motivo (decisão do Gabriel, 30/09).'
+  criterio_en: >-
+    Asks to cancel, return or refund and gives NO reason anywhere in the case, even when asked ("cancel my
+    order", "I want a full refund", "do not ship"). NOT this: any stated reason, however short (changed my mind
+    -> Arrependimento; add-on -> Cobrança; doctor -> Saúde) · only "yes/ok/thanks" or an empty message (Sem demanda)
+    · the case STARTS by following up a request made before it (Acompanhamento). Also this: the case starts
+    with a request to cancel or refund with no reason and later only follows it up (package arrived anyway,
+    return address, where is my refund): the FIRST request decides.
+  exemplos_fronteira:
+  - 'Só "cancele, não envie" -> este motivo (não é Arrependimento).'
+  - '"Cancele, mudei de ideia" -> Arrependimento/mudou_de_ideia.'
+  - '"Cancele" e, depois da oferta, "a garantia dizia 100%" -> continua este motivo (objeção à oferta).'
+  - '"Cancele", perguntado o porquê responde "meu médico não deixou" -> Saúde.'
+  # sem submotivo: se o pedido já tinha sido enviado vem da Ficha do Pedido (banco), não do texto (v3.1)
+  submotivos: []
+
+- codigo: arrependimento
+  nome: Arrependimento (motivo pessoal)
+  definicao_pt: Desiste por um motivo pessoal que ele mesmo declara, sem culpar produto, cobrança, entrega ou saúde.
+  criterio_en: >-
+    The customer STATES a personal reason to give up the product itself: changed my mind, second thoughts,
+    spouse or family objected, no longer needs it, has too much, cannot afford it (own situation). NOT this:
+    no reason at all (Motivo não declarado) · a mistake about QUANTITY, package size, upgrade, extra bottles
+    or add-on ("I wanted 3 months and bought 6 by mistake", "I clicked the upgrade by accident") (Cobrança /
+    Upsell) · "too
+    expensive", price or currency (Cobrança) · doctor, medication, side effect (Saúde) · says the ad lied or it
+    is a scam (Confiança) · gave up because, right after buying, the video said to take more doses a day or buy
+    more bottles (Confiança) · used it and it did not work (Produto não funcionou).
+  exemplos_fronteira:
+  - '"Não tenho como pagar, perdi o emprego" -> aqui (aperto_financeiro); "caro demais com o câmbio" -> Cobrança/achou_caro.'
+  - '"Meu marido não aprovou a compra" -> aqui (decisao_de_terceiro); "meu marido não lembra de ter comprado" -> Compra não reconhecida/familiar_comprador_vulneravel.'
+  - '"Desisti quando o vídeo disse para tomar 3x ao dia" -> Confiança/pitch_pos_compra (decisão do Gabriel, 29/09); se foi cobrado pelos frascos extras -> Cobrança/upsell.'
+  submotivos:
+  - codigo: mudou_de_ideia
+    nome: Mudou de ideia / impulso
+    definicao_pt: Mudou de ideia, se arrependeu ou diz que comprou por engano/impulso, sem outro motivo.
+    criterio_en: 'Says they changed their mind, had second thoughts, or bought on impulse, giving up the product itself, including "it is not what I thought it was" or "I did not understand what I was buying". NOT this: a mistake about quantity, package size, upgrade or extra bottles (Cobrança / Upsell).'
+  - codigo: decisao_de_terceiro
+    nome: Família/cônjuge não aprovou
+    definicao_pt: Um familiar se opôs à compra ou a decisão passou a ser de outra pessoa.
+    criterio_en: A spouse or relative objected to the purchase, or someone else decided they should not keep it.
+  - codigo: nao_precisa_mais
+    nome: Não precisa mais
+    definicao_pt: Não precisa, já tem estoque, comprou para alguém que não vai usar, não tem espaço.
+    criterio_en: No longer needs it, already has enough, bought it for someone who will not use it, or has no room for it.
+  - codigo: aperto_financeiro
+    nome: Aperto financeiro
+    definicao_pt: Não pode pagar por situação própria (desemprego, conta inesperada, precisa do dinheiro), sem julgar o preço.
+    criterio_en: Cannot afford it because of their own situation (lost job, bills, needs the money) WITHOUT saying the price is too high.
+  - codigo: outro
+    nome: Outro motivo pessoal
+    definicao_pt: Motivo pessoal claro que não cabe acima.
+    criterio_en: A clear personal reason that fits none of the options above.
+
+- codigo: cobranca_preco
+  nome: Cobrança & Preço
+  definicao_pt: Contesta o que foi cobrado ou o preço (upsell, cobrança repetida, recorrência, valor/moeda, caro), mesmo que chame de golpe por causa disso.
+  criterio_en: >-
+    Contests WHAT WAS CHARGED or the price: extra bottles, add-on, upgrade or second order they did not mean to
+    buy; charged twice; subscription they did not agree to; total, fee or currency (US dollars) not expected;
+    too expensive. Requires that the extra was actually BOUGHT or CHARGED (the order summary shows it, or the
+    customer says it was charged or delivered). Also this: even if the customer calls it a scam, fraud or theft BECAUSE of this charge.
+    NOT this: declines an offer to buy more (our sales email, SMS or agent) without having bought it: "just send
+    what I ordered, I will decide later" (Comunicação / venda insistente) · denies the WHOLE purchase, "I never ordered this", "I did not authorize it", hacked account (Compra não reconhecida) ·
+    this motive needs the customer to admit buying something and contest the EXTRA or the amount · only asking to CONFIRM an order or charge is right, without contesting (Compra & Checkout) · does not
+    recognize the purchase at all (Compra não reconhecida) · refund already made came smaller (Acompanhamento) · cannot afford
+    it without judging the price (Arrependimento).
+  exemplos_fronteira:
+  - '"Recebi 18 frascos, pedi 6" -> aqui (upsell_nao_intencional), não Entrega.'
+  - '"Não fiz essa compra, não sei o que é" -> Compra não reconhecida/diz_que_nao_pediu.'
+  - '"Fui cobrado depois de cancelar" -> Acompanhamento/cancelamento_nao_respeitado.'
+  submotivos:
+  - codigo: upsell_nao_intencional
+    nome: Upsell/add-on não intencional
+    definicao_pt: Levou ou foi cobrado por produto, frascos, upgrade ou pedido extra que não pretendia comprar.
+    criterio_en: 'Mentions extra bottles, a bigger package, an add-on, an upgrade or an extra order they did not mean to buy, including "I wanted 3 and bought 6 by mistake" or "I clicked the upgrade by accident", including an upgrade that did not replace the first order. Also this: says "charged twice" but the two charges have DIFFERENT amounts or are for different products or quantities.'
+  - codigo: cobranca_repetida
+    nome: Cobrado mais de uma vez
+    definicao_pt: Diz que foi cobrado 2+ vezes pelo que considera um só pedido, sem citar produto extra.
+    criterio_en: 'Says the SAME amount was charged twice or more for one order, with no second product, upgrade or different amount mentioned. NOT this: two charges with different amounts (Upsell) · only asks to confirm there is no duplicate charge (Compra & Checkout).'
+  - codigo: recorrencia_nao_autorizada
+    nome: Assinatura/recorrência não autorizada
+    definicao_pt: Reclama de (ou teme) cobrança recorrente ou envio automático que não autorizou.
+    criterio_en: Complains about, or wants to stop, a recurring charge or automatic shipment they did not authorize.
+  - codigo: preco_inesperado
+    nome: Valor, taxa ou moeda inesperados
+    definicao_pt: O total, uma taxa/frete ou a moeda (dólar) ficou diferente do que viu ou esperava.
+    criterio_en: The total, a fee, shipping or the currency (US dollars) was different from what they saw or expected.
+  - codigo: achou_caro
+    nome: Achou caro
+    definicao_pt: Julga o preço alto, inclusive pelo câmbio, ou achou mais barato em outro lugar.
+    criterio_en: Says it is too expensive, the conversion rate makes it too much, or found it cheaper elsewhere.
+  - codigo: outro
+    nome: Outra questão de cobrança
+    definicao_pt: Contestação de cobrança clara que não cabe acima.
+    criterio_en: A clear billing complaint that fits none of the options above.
+
+- codigo: confianca_fraude
+  nome: Confiança & Fraude
+  definicao_pt: 'A desconfiança é a ORIGEM do contato, sem outra causa concreta: anúncio mentiu, pitch mudou depois da compra, ou desconfia da empresa em si. Chamar de golpe por causa de uma cobrança extra, de um produto que não funcionou ou de um reembolso atrasado NÃO é este motivo (vale a causa).'
+  criterio_en: >-
+    Distrust is the ORIGIN of the contact, with no other concrete cause: the ad LIED or used a fake celebrity
+    (Dr. Oz, Oprah), or the customer distrusts the company itself before anything else went wrong.
+    Also this: gave up right after buying because the video then said to take 2-3 doses a day or to buy
+    more bottles (the offer changed after the purchase), even without calling it a lie.
+    NOT this: says they never ordered or authorized the purchase, even calling it fraud (Compra não reconhecida) ·
+    calls it a scam or fraud BECAUSE of an extra charge, add-on or upsell (Cobrança), because it did
+    not work (Produto não funcionou), because of delivery (Entrega) or because the refund is late
+    (Acompanhamento): the concrete cause wins · threatens a bank dispute while asking to cancel (classify by the reason) · "false advertising"
+    said only about our refund policy after an offer (keep the original reason) · used it and it did not work
+    as advertised (Produto não funcionou) · asks politely if the product is original (Dúvida).
+  exemplos_fronteira:
+  - '"Tomei um frasco e não perdi nada, é falso" -> Produto não funcionou/sem_resultado.'
+  - '"Acho que o vídeo com o Dr. Oz é falso, cancele" -> aqui/anuncio_enganoso.'
+  - '"Recebi um pacote sem ter comprado nada" -> Compra não reconhecida (motivo próprio desde a v3.5).'
+  submotivos:
+  - codigo: anuncio_enganoso
+    nome: Anúncio enganoso / celebridade falsa
+    definicao_pt: O anúncio ou vídeo mentiu, usou celebridade falsa ou prometeu o que não era verdade (antes de usar).
+    criterio_en: Says the ad or video lied, used a fake celebrity or made false promises, before or without using the product.
+  - codigo: pitch_pos_compra
+    nome: Pitch mudou depois da compra
+    definicao_pt: Desistiu logo após comprar porque o vídeo passou a pedir mais doses por dia ou mais frascos (sem cobrança extra).
+    criterio_en: Gave up right after buying because the video then said to take 2-3 doses a day or to buy more bottles, with no extra charge.
+  - codigo: parece_golpe
+    nome: Acha que é golpe
+    definicao_pt: Diz que é golpe/fraude ou desconfia da empresa, sem apontar o anúncio.
+    criterio_en: 'Calls it a scam or fraud or distrusts the company in general, without pointing to the ad and with no concrete problem (charge, delivery, result, refund) behind it. Also this: says the product or bottles look fake, counterfeit or not original (colors, labels, seals), before or without using it.'
+  - codigo: outro
+    nome: Outra desconfiança
+    definicao_pt: Desconfiança clara que não cabe acima.
+    criterio_en: A clear trust or fraud concern that fits none of the options above.
+
+# Motivo próprio desde a v3.5 (decisão do Gabriel, 30/09): não reconhecer a compra não é acusar de fraude; é o maior
+# risco de chargeback e merece número próprio. A Ficha do Pedido desempata com upsell (Cobrança).
+- codigo: compra_nao_reconhecida
+  nome: Compra não reconhecida
+  definicao_pt: 'Diz que não pediu ou não autorizou a compra (inteira), e o pedido existe no nome dele. Não é acusação de fraude contra nós: pode ser que não lembre, que um familiar tenha comprado ou que usaram o cartão.'
+  criterio_en: >-
+    The customer says they did NOT order or authorize the purchase ("I never ordered this", "I received bottles I
+    did not order", "someone used my card", "my phone was hacked", a relative says the buyer did not understand),
+    denying the WHOLE purchase, even if they call it fraud. Use the order summary: if the order has ONLY the main
+    purchase and the customer says they did not order it, it is this. NOT this: admits buying and contests only
+    the extra bottles, add-on or upsell, or the order summary shows an upsell matching what they did not want
+    (Cobrança / Upsell) · distrusts the ad or the company (Confiança) · received a different product than bought (Entrega).
+  exemplos_fronteira:
+  - '"Recebi 6 frascos que não pedi" e a Ficha só tem a compra principal de 6 -> aqui/diz_que_nao_pediu.'
+  - '"Pedi 1 e vieram 6 a mais" e a Ficha tem upsell -> Cobrança/upsell_nao_intencional.'
+  - '"Meu cartão foi clonado, não fiz essa compra" -> aqui/terceiro_usou.'
+  submotivos:
+  - codigo: diz_que_nao_pediu
+    nome: Diz que não pediu
+    definicao_pt: Diz que não fez o pedido ou recebeu algo que não pediu, sem apontar outra pessoa.
+    criterio_en: Says they did not place the order or received something they did not order, without pointing to someone else.
+  - codigo: terceiro_usou
+    nome: Terceiro usou cartão ou conta
+    definicao_pt: Cartão clonado, conta ou telefone hackeado, ou outra pessoa comprou sem autorização.
+    criterio_en: Says someone else used their card, account or phone, or bought without their authorization.
+  - codigo: familiar_comprador_vulneravel
+    nome: Familiar diz que o comprador não entendeu
+    definicao_pt: Um parente ou cuidador escreve dizendo que o comprador (idoso, doente) não entendeu o que comprou.
+    criterio_en: A relative or caregiver writes that the buyer (elderly, ill, confused) did not understand what they bought.
+  - codigo: outro
+    nome: Outra compra não reconhecida
+    definicao_pt: Não reconhece a compra, em situação que não cabe acima.
+    criterio_en: Does not recognize the purchase, in a situation that fits none of the options above.
+
+- codigo: saude
+  nome: Saúde
+  definicao_pt: Não pode ou não quer usar por motivo de saúde (médico, remédio, condição, reação).
+  criterio_en: >-
+    Health is the reason to stop or not use it: doctor advised against it, a medication they take, a condition,
+    surgery, allergy, or a reaction after taking it. NOT this: health mentioned only in passing while the reason
+    is something else (overstock, subscription, price) · "no results" without a reaction (Produto não funcionou).
+  exemplos_fronteira:
+  - '"Não emagreci e me deu enxaqueca" -> aqui/efeito_colateral (reação vence falta de resultado).'
+  - '"Tenho estoque demais, e minha saúde não deixa usar agora" -> depende do motivo dito como principal; estoque -> Arrependimento/nao_precisa_mais.'
+  submotivos:
+  - codigo: interacao_medicamento
+    nome: Remédio que já toma
+    definicao_pt: Cita um remédio ou tratamento que toma e que conflita (com ou sem médico).
+    criterio_en: Mentions a medication or treatment they take that conflicts with the product, with or without a doctor.
+  - codigo: medico_ou_condicao
+    nome: Médico/condição de saúde
+    definicao_pt: Médico desaconselhou ou tem condição (cirurgia, doença, gravidez) sem citar remédio.
+    criterio_en: A doctor advised against it, or they have a condition (surgery, illness, pregnancy), without naming a medication.
+  - codigo: efeito_colateral
+    nome: Reação ao usar
+    definicao_pt: Tomou e teve reação (náusea, dor de cabeça, diarreia, alergia, erupção, evento grave).
+    criterio_en: Took it and had a reaction (nausea, headache, diarrhea, rash, allergic reaction, anything serious).
+  - codigo: alergia_ingrediente
+    nome: Ingrediente que não pode ingerir
+    definicao_pt: Sem ter tomado, diz ser alérgico/intolerante a um ingrediente ou que a dieta não permite.
+    criterio_en: Without taking it, says they are allergic or intolerant to an ingredient, or their diet does not allow it.
+  - codigo: outro
+    nome: Outro motivo de saúde
+    definicao_pt: Motivo de saúde claro que não cabe acima.
+    criterio_en: A clear health reason that fits none of the options above.
+
+- codigo: produto_nao_funcionou
+  nome: Produto não funcionou
+  definicao_pt: Usou e não teve resultado, teve efeito oposto, não conseguiu usar ou o produto não é o descrito.
+  criterio_en: >-
+    Used the product and saw no result or the opposite effect, could not use it (taste, size, pump), or the
+    product is not what was described (ingredients). NOT this: never used it (Arrependimento or Motivo não
+    declarado) · a bodily reaction (Saúde) · damaged or missing on arrival (Entrega) · says the product or bottles
+    look fake / counterfeit / not original (Confiança & Fraude).
+  exemplos_fronteira:
+  - '"Um mês tomando, nada mudou, é enganação" -> aqui (usou), não Confiança.'
+  - '"Chegou com lacre aberto" -> Entrega/avariado.'
+  submotivos:
+  - codigo: sem_resultado
+    nome: Sem resultado
+    definicao_pt: Usou e não viu efeito (inclui uso curto).
+    criterio_en: Used it and saw no effect, however long they used it.
+  - codigo: efeito_contrario
+    nome: Efeito contrário
+    definicao_pt: Piorou o que queria melhorar (ganhou peso, mais fome), sem reação física adversa.
+    criterio_en: The opposite of the promised effect (gained weight, more appetite), without a bodily reaction.
+  - codigo: dificil_de_usar
+    nome: Não conseguiu usar
+    definicao_pt: Não consegue usar (sabor, tamanho da cápsula, aplicador não funciona, rotina 3x ao dia inviável após uso).
+    criterio_en: Could not use it (taste, capsule size, applicator does not work, dosing routine not feasible).
+  - codigo: nao_corresponde_descricao
+    nome: Não corresponde à descrição
+    definicao_pt: O produto recebido difere do anunciado (ingredientes, forma, quantidade por frasco).
+    criterio_en: 'The product differs from its description (ingredients, format, amount per bottle). NOT this: it looks fake or not original (Confiança & Fraude).'
+  - codigo: outro
+    nome: Outra falha do produto
+    definicao_pt: Queixa clara sobre o produto que não cabe acima.
+    criterio_en: A clear product complaint that fits none of the options above.
+
+- codigo: acompanhamento_reembolso
+  nome: Acompanhamento de devolução/reembolso
+  definicao_pt: Só acompanha um cancelamento, devolução ou reembolso já pedido, sem motivo original visível no caso.
+  criterio_en: >-
+    The customer's FIRST message already follows up a cancellation, return or refund requested BEFORE this case
+    (elsewhere or earlier): where is my refund, send the return label or address, here is my return tracking,
+    refund came smaller (restocking fee), charged or shipped after I cancelled. Concrete signs: the first message
+    already brings a RETURN tracking number, an RMA, a return label, or refers to an earlier contact or offer
+    ("the 20% offered to me by phone", "as I told you", "I already returned it"): that is follow-up, even if it
+    also says "I want my refund". NOT this: the case starts with
+    the request itself and later follows it up (classify by that first request: its reason, or Motivo não
+    declarado) · the original reason appears anywhere in the case (use that reason) · complaints about our offer.
+  exemplos_fronteira:
+  - '"Devolvi há 3 semanas e o crédito não caiu" e nada mais no caso -> aqui.'
+  - 'Caso começa com "o remédio conflita" e depois só cobra o estorno -> Saúde.'
+  submotivos:
+  - codigo: reembolso_nao_recebido
+    nome: Reembolso não recebido
+    definicao_pt: Pergunta pelo estorno prometido ou diz que devolveu e o crédito não caiu.
+    criterio_en: Asks where the promised refund is, or says they returned it and the money has not arrived.
+  - codigo: instrucoes_devolucao
+    nome: Aguardando instruções de devolução
+    definicao_pt: Pede ou cobra endereço, etiqueta ou autorização (RMA) para devolver.
+    criterio_en: Asks for or chases the return address, label or authorization (RMA).
+  - codigo: informa_devolucao
+    nome: Informa devolução enviada
+    definicao_pt: Informa que enviou ou recusou o pacote e/ou manda o rastreio da devolução.
+    criterio_en: Reports that they shipped back or refused the package, or sends the return tracking number.
+  - codigo: reembolso_menor
+    nome: Reembolso menor que o esperado
+    definicao_pt: Recebeu reembolso menor (taxa de reestoque, parcial) e contesta a diferença.
+    criterio_en: Received a smaller refund (restocking fee, partial) and contests the difference.
+  - codigo: cancelamento_nao_respeitado
+    nome: Cancelou e foi cobrado/enviado
+    definicao_pt: Diz que cancelou e mesmo assim foi cobrado ou o pedido foi enviado.
+    criterio_en: 'Says they cancelled but were still charged or the order was still shipped. Also this: order_summary shows the refund was already done BEFORE the first message and the customer says the package arrived anyway or asks what to do with it.'
+  - codigo: outro
+    nome: Outro acompanhamento
+    definicao_pt: Acompanhamento claro que não cabe acima.
+    criterio_en: A clear follow-up that fits none of the options above.
+
+- codigo: entrega_pedido
+  nome: Entrega & Pedido recebido
+  definicao_pt: Problema para receber o pedido ou com o que chegou na caixa (atraso, extravio, endereço, avaria, item errado/faltando).
+  criterio_en: >-
+    Problem receiving the order or with what arrived: not arrived, delayed, marked delivered but not received,
+    address problem, damaged/opened/empty, missing item or wrong product in the box. NOT this: "not shipped yet,
+    cancel it" (Motivo não declarado) · MORE bottles or an extra product than intended (Cobrança/upsell) ·
+    a package they say they never ordered (Compra não reconhecida) · shipped after cancelling, or a package that
+    arrived after the refund was already done (Acompanhamento / Cancelou e foi cobrado/enviado).
+  exemplos_fronteira:
+  - '"Faltou 1 frasco na caixa" -> aqui/conteudo_errado.'
+  - '"Vieram 28 frascos, pedi 19" -> Cobrança/upsell_nao_intencional.'
+  submotivos:
+  - codigo: onde_esta_pedido
+    nome: Não chegou / atraso / rastreio
+    definicao_pt: Ainda não recebeu; pergunta status, rastreio ou reclama do atraso.
+    criterio_en: Has not received it yet; asks for status or tracking, or complains it is late.
+  - codigo: consta_entregue_nao_recebeu
+    nome: Consta entregue, não recebeu
+    definicao_pt: Rastreio diz entregue mas o cliente não recebeu.
+    criterio_en: Tracking says delivered but the customer did not get it.
+  - codigo: endereco
+    nome: Endereço
+    definicao_pt: Endereço errado, incompleto ou quer alterar.
+    criterio_en: Wrong or incomplete address, or wants to change the shipping address.
+  - codigo: avariado
+    nome: Chegou danificado/violado
+    definicao_pt: Chegou quebrado, aberto, sem lacre ou vazio.
+    criterio_en: Arrived broken, opened, unsealed or empty.
+  - codigo: conteudo_errado
+    nome: Item faltando ou errado
+    definicao_pt: Faltou item/frasco ou veio produto diferente do comprado.
+    criterio_en: 'A bottle or item is missing, or a different product came instead of the one bought. NOT this: received MORE bottles or an extra product than they wanted (Cobrança/Upsell).'
+  - codigo: outro
+    nome: Outro problema de entrega
+    definicao_pt: Problema de entrega claro que não cabe acima.
+    criterio_en: A clear delivery problem that fits none of the options above.
+
+- codigo: duvida_uso
+  nome: Dúvida sobre produto ou uso
+  definicao_pt: Pergunta sem reclamação — como usar, o que é, se tem assinatura, bônus, se a cobrança está certa.
+  criterio_en: >-
+    A question with NO complaint and no request to cancel: dosage, how long to use, ingredients, origin, is this
+    a subscription, bonuses or member area. NOT this: wants to confirm the order or charge went through (Compra &
+    Checkout) · contests a charge (Cobrança) ·
+    asks where the order is (Entrega) · wants to buy more (Compra).
+  exemplos_fronteira:
+  - '"Isso é assinatura?" sem reclamar -> aqui; "cancele a assinatura que não autorizei" -> Cobrança/recorrencia.'
+  submotivos:
+  - codigo: dosagem_uso
+    nome: Dosagem e modo de uso
+    definicao_pt: Quantas vezes tomar, por quanto tempo, como usar.
+    criterio_en: How many times a day, for how long, or how to use it.
+  - codigo: informacao_produto
+    nome: Informação sobre o produto
+    definicao_pt: Ingredientes, origem, se é original, para que serve.
+    criterio_en: Ingredients, origin, whether it is the original product, what it is for.
+  - codigo: bonus_conteudo
+    nome: Bônus e área de membros
+    definicao_pt: E-books, bônus, área de membros, coaching.
+    criterio_en: E-books, bonuses, member area or coaching.
+  - codigo: outro
+    nome: Outra dúvida
+    definicao_pt: Pergunta clara que não cabe acima.
+    criterio_en: A clear question that fits none of the options above.
+
+- codigo: compra_checkout
+  nome: Compra & Checkout
+  definicao_pt: Quer comprar/adicionar, teve falha no pagamento, ou não achou/confirmou o pedido.
+  criterio_en: >-
+    Wants to buy or add something, the payment or checkout failed, a promotion was not applied, or wants to
+    CONFIRM that the order or the charge went through correctly (quantity, amount, no duplicate, confirmation,
+    receipt) WITHOUT complaining. NOT this: contests a charge or says it did not want something (Cobrança) · the
+    order exists but has not arrived (Entrega) · questions about the product itself (Dúvida).
+  exemplos_fronteira:
+  - '"Cartão recusado, me mande o link" -> aqui/falha_pagamento.'
+  - '"Não recebi confirmação do pedido" -> aqui/confirmacao_pedido.'
+  submotivos:
+  - codigo: quer_comprar
+    nome: Quer comprar ou adicionar
+    definicao_pt: Quer comprar, adicionar item, recomprar ou voltar à oferta.
+    criterio_en: Wants to buy, add an item, reorder or get back to the offer page.
+  - codigo: falha_pagamento
+    nome: Falha no pagamento/checkout
+    definicao_pt: Cartão recusado ou erro no checkout.
+    criterio_en: Card declined or checkout error.
+  - codigo: confirmacao_pedido
+    nome: Confirmar pedido ou cobrança
+    definicao_pt: Quer confirmar se o pedido, a quantidade ou a cobrança estão certos, não recebeu confirmação ou quer recibo, sem reclamar.
+    criterio_en: Wants to confirm the order, quantity or charge is correct, got no confirmation, or wants a receipt, without contesting anything.
+  - codigo: promocao_nao_aplicada
+    nome: Promoção não aplicada
+    definicao_pt: Desconto, brinde ou oferta não foi aplicado.
+    criterio_en: A discount, free item or offer was not applied.
+  - codigo: outro
+    nome: Outro problema de compra
+    definicao_pt: Problema de compra claro que não cabe acima.
+    criterio_en: A clear buying problem that fits none of the options above.
+
+- codigo: comunicacao_cadastro
+  nome: Comunicação & Cadastro
+  definicao_pt: Reclama do contato da empresa (excesso, ligações de venda), do canal de atendimento, ou quer mudar dados; elogio.
+  criterio_en: >-
+    About our communication or their data: too many emails, SMS or sales calls, unsubscribe, replies to one of our
+    sales or upsell messages declining it ("just send what I ordered", "stop offering me more"), cannot reach
+    support (as the main complaint), change email or name, praise or feedback. NOT this: "no one answered, cancel my
+    order" (Motivo não declarado) · address change (Entrega) · only "yes/ok" (Sem demanda).
+  exemplos_fronteira:
+  - '"Parem de me ligar oferecendo mais frascos" -> aqui/excesso_contato.'
+  - 'Responde ao e-mail de upsell: "só mandem os 2 frascos que pedi, depois decido" e a Ficha só tem a compra principal -> aqui/excesso_contato (não Cobrança).'
+  - '"Não respondem; quero cancelar" -> Motivo não declarado.'
+  submotivos:
+  - codigo: excesso_contato
+    nome: Excesso de contato / venda insistente
+    definicao_pt: Muitos e-mails, SMS ou ligações de venda; quer se descadastrar; ou responde a uma oferta nossa recusando (só quer o que pediu).
+    criterio_en: Too many emails, texts or sales calls, wants to unsubscribe, or replies to one of our sales or upsell offers declining it (only wants what they ordered).
+  - codigo: canal_atendimento
+    nome: Falha no canal de atendimento
+    definicao_pt: Não consegue falar com ninguém ou não recebe resposta, como queixa principal.
+    criterio_en: Cannot reach anyone or gets no reply, as the main complaint.
+  - codigo: dados_cadastrais
+    nome: Alterar dados
+    definicao_pt: Trocar e-mail, nome ou outro dado (não endereço).
+    criterio_en: Change email, name or other personal data (not the address).
+  - codigo: elogio_feedback
+    nome: Elogio ou feedback
+    definicao_pt: Agradece, elogia ou dá sugestão.
+    criterio_en: Thanks, praise or a suggestion.
+  - codigo: outro
+    nome: Outro
+    definicao_pt: Assunto de comunicação claro que não cabe acima.
+    criterio_en: A clear communication topic that fits none of the options above.
+
+- codigo: sem_demanda
+  nome: Sem demanda do cliente
+  definicao_pt: Não há pedido nem motivo — sem mensagem do cliente, só "yes/ok/obrigado" a um e-mail nosso, vazio ou ilegível.
+  criterio_en: >-
+    No request and no reason: no customer message, only "yes", "ok" or "thanks" replying to our email, a
+    signature, a forwarded email with no text, or unreadable text. NOT this: any request to cancel or refund
+    (Motivo não declarado) · a question (Dúvida) · spam (Ruído) · the request is clear but fits no option (Outro).
+  exemplos_fronteira:
+  - '"Yes" respondendo ao e-mail de boas-vindas -> aqui/resposta_curta (não "Produto de outra empresa").'
+  - '"Please cancel" sem motivo -> Motivo não declarado.'
+  submotivos:
+  - codigo: sem_mensagem_cliente
+    nome: Sem mensagem do cliente
+    definicao_pt: Só mensagens do agente (contato ativo sem resposta). Preferir regra antes do modelo.
+    criterio_en: Only agent messages; the customer never wrote.
+  - codigo: resposta_curta
+    nome: Resposta curta a e-mail nosso
+    definicao_pt: Só "yes", "ok", "thanks" respondendo a um e-mail automático ou do agente.
+    criterio_en: Only "yes", "ok" or "thanks" replying to one of our emails, with no request.
+  - codigo: vazio_ilegivel
+    nome: Vazio ou ilegível
+    definicao_pt: Assinatura, e-mail encaminhado sem texto, texto sem sentido.
+    criterio_en: Only a signature, a forwarded email with no text of their own, or text whose request cannot be understood.
+  - codigo: outro
+    nome: Outro sem demanda
+    definicao_pt: Sem pedido nem motivo, em situação que não cabe acima.
+    criterio_en: No request and no reason, in a situation that fits none of the options above.
+
+- codigo: ruido
+  nome: Ruído / Não é cliente
+  definicao_pt: Não é cliente com pedido nosso — spam, phishing, proposta comercial, produto de outra empresa.
+  criterio_en: >-
+    Not a customer of ours: spam or phishing, B2B or affiliate proposal, another company's product, or out of
+    scope. NOT this: a customer replying "yes" to our email (Sem demanda) · a customer who distrusts us (Confiança).
+  exemplos_fronteira:
+  - 'Oferta de backlink/SEO -> aqui/proposta_comercial.'
+  - '"Quero ser afiliado" -> aqui/proposta_comercial.'
+  submotivos:
+  - codigo: spam_phishing
+    nome: Spam/phishing
+    definicao_pt: Mensagem automática, golpe de e-mail, notificação falsa.
+    criterio_en: Automated junk, phishing or fake notifications.
+  - codigo: proposta_comercial
+    nome: Proposta comercial
+    definicao_pt: B2B, SEO, afiliado, parceria.
+    criterio_en: B2B, SEO, affiliate or partnership offer.
+  - codigo: produto_outra_empresa
+    nome: Produto de outra empresa
+    definicao_pt: Fala claramente de produto/pedido que não é nosso.
+    criterio_en: Clearly about a product or order that is not ours.
+  - codigo: fora_do_escopo
+    nome: Fora do escopo
+    definicao_pt: Assunto sem relação com o negócio.
+    criterio_en: A topic unrelated to the business.
+  - codigo: outro
+    nome: Outro ruído
+    definicao_pt: Não é cliente nosso, em situação que não cabe acima.
+    criterio_en: Not a customer of ours, in a situation that fits none of the options above.
+
+# Fallback (decisão do Gabriel, 30/09): só quando o pedido do cliente é ENTENDÍVEL mas não cabe em nenhum motivo.
+# Texto que não dá para entender vai para Sem demanda / Vazio ou ilegível. O uso de Outro é monitorado: se passar de ~3%
+# dos casos, é sinal de que falta um motivo na lista.
+- codigo: outro
+  nome: Outro
+  definicao_pt: O cliente tem um pedido ou motivo que dá para entender, mas que não cabe em nenhum dos motivos acima.
+  criterio_en: >-
+    LAST RESORT. The customer's request or reason is understandable, but it fits NONE of the other options.
+    NOT this: the text cannot be understood, or there is no request (Sem demanda) · it fits another option even
+    partially (use that option) · spam or not our customer (Ruído).
+  exemplos_fronteira:
+  - 'Pedido claro sobre algo que a lista não cobre -> aqui.'
+  - 'Texto sem sentido, não dá para saber o que quer -> Sem demanda/vazio_ilegivel.'
+  submotivos: []

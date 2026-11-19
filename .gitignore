@@ -1,0 +1,21 @@
+legado/
+.env
+*.env
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# ambiente local de backfill (dados com PII / parquet do lake)
+deploy/local-backfill/dados/
+*.parquet
+.env.local
+
+.env.*
+!.env.example
+!deploy/local-backfill/.env.local.example
+.DS_Store
+.claude/scheduled_tasks.lock
+.claude/settings.local.json
